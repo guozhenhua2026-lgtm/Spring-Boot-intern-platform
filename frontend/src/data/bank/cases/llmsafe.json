@@ -1,0 +1,62 @@
+{
+"52645459": {
+"author": "gojomo",
+"text": "先明确最终任务，从真实任务中抽子集或选与最终效果强相关的代理指标，把人工目测的合理性判断固化成打分脚本，每次迭代用同一批样本重复跑，保证可比性。没有真实词或下游任务时，通用指标意义有限，只能自建与业务对齐的评测。",
+"license": "CC BY-SA 4.0",
+"originalText": "There's no generic way to assess token-vector quality, if you're not even using real words against which other tasks (like the popular analogy-solving) can be tried. If you have a custom ultimate task, you have to devise your own repeatable scoring method. That will likely either be some subset of your actual final task, or well-correlated with that ultimate task. Essentially, whatever ad-hoc method you may be using the 'eyeball' the results for sanity should be systematized, saving your judgements from each evaluation, so that they can be run repeatedly against iterative model improvements. (I'd need more info about your data/items and ultimate goals to make further suggestions.)"
+},
+"76772509": {
+"author": "Jamie",
+"text": "优先换指令微调版本，基座模型只学下一个词预测，容易复述和截断。其次严格复用训练时的提示模板，让输入分布对齐。最后在解码时加重复惩罚或logits处理器抑制循环，并检查停止符与最大长度设置，从模型、提示、解码三处取舍。",
+"license": "CC BY-SA 4.0",
+"originalText": "This is a common issue with pre-trained base models like Llama. My first thought would be to select a model that has some sort of instruction tuning done to it i.e https://huggingface.co/meta-llama/Llama-2-7b-chat . Instruction tuning impacts the model's ability to solve tasks reliably, as opposed to the base model, which is often just trained to predict the next token (which is often why the cutoff happens). The second thing, in my experience, I have seen that has helped is using the same prompt format that was used during training. You can see in the source code the prompt format used in training and generation by Meta. Here is a thread about it. Finally, for repetition, using a Logits Processor at generation-time has been helpful to reduce repetition."
+},
+"61969783": {
+"author": "Zabir Al Nazi Nabil",
+"text": "BERT 微调是全层参数一起更新，和只训顶层的迁移学习不同，因此学习率要设得很小，常见在 1e-5 到 2e-5 量级。学习率过大时训练和测试指标都上不去，调小后能明显提升。全层微调容易过拟合，尤其小数据上，所以只跑少数几个 epoch 并配合早停，在效果和过拟合之间取平衡。",
+"license": "CC BY-SA 4.0",
+"originalText": "After some digging I found out, the main culprit was the learning rate, for fine-tuning bert is extremely high. When I reduced my learning rate from to , both my training and test accuracy reached 95%. When BERT is fine-tuned, all layers are trained - this is quite different from fine-tuning in a lot of other ML models, but it matches what was described in the paper and works quite well (as long as you only fine-tune for a few epochs - it's very easy to overfit if you fine-tune the whole model for a long time on a small amount of data!) src: https://github.com/huggingface/transformers/issues/587 Best result is found when all the layers are trained with a really small learning rate. src: https://github.com/uzaymacar/comparatively-finetuning-bert"
+},
+"64610841": {
+"author": "flyingjapans",
+"text": "先查标签索引映射是否在保存和加载后保持一致，序列化时容易丢失或错位，导致解码出的实体标签整体偏移。再查保存方式，不能只存权重字典，要用模型类自带的保存方法连同配置一起持久化，加载时用对应加载接口重建结构。还要确认推理设备与预处理一致，避免 tokenizer 或张量位置差异引入偏差。",
+"license": "CC BY-SA 4.0",
+"originalText": "I fixed it, there were two problems: The index-label mapping for tokens was wrong, for some reason the function worked differently on Colab GPU than my CPU (??) The snippet used to save the model was not correct, for models based on the huggingface-transformers library you can't use and load it later, you need to use the method of your model class, and load it later using ."
+},
+"77178058": {
+"author": "Ro.oT",
+"text": "先查平台的安全分类目录，了解骚扰、仇恨、危险内容等类别及各自阈值档位，再按业务风险选择：面向公众的场景收紧，内部工具可放宽。通过SDK或控制台逐类设定，并用边界样本回归验证拦截效果，避免误杀正常请求。",
+"license": "CC BY-SA 4.0",
+"originalText": "I'm not sure about Vertex AI but you can set the of the model (from google generative AI) by the following: You should checkout this guide to get complete details of the safety catalogue and how to set threshold for each category as there are multiple categories and different threshold levels. NOTE: To use the from generative AI, you'd need to install it first via: and then set an API key which you'll get from here : and then to access the same model:"
+},
+"76137512": {
+"author": "KeepCalmBaby",
+"text": "多半是账户权限或模型规模问题。免费账户只能托管较小模型，大模型推理需要升级到Pro或改用推理端点。先确认模型是否支持在线推理、账户配额是否足够，再检查API令牌和依赖版本，必要时换小模型验证链路是否通。",
+"license": "CC BY-SA 4.0",
+"originalText": "You need to upgrade your hugging face account to Pro version to host the large model for inference. \"google/flan-t5-base\" works for the free account."
+},
+"79393384": {
+"author": "user3535901",
+"text": "直接给一串日期再让它推算相对星期，模型容易编造。更稳的做法是在每个日期旁显式标注它与基准日的关系，把相对性写进输入，减少模型自行做日期运算的负担。本质是把推理步骤外置成结构化上下文，让模型只做匹配而非计算。也可先让模型输出中间推算过程再给结论，但显式标注通常更简单可靠。",
+"license": "CC BY-SA 4.0",
+"originalText": "Just a note for the future for anyone that stumbles across this. My original approach was to list out dates and then next 7 days below e.g This approach typically led to hallucinated days of the week. Although it might not seem like much of a change the below worked much better for me: By interpolating each date to explicitly declare the relativity next to each date I was able to get much better results, something that seems obvious now but wasn't during my initial implementation"
+},
+"62931082": {
+"author": "Luisda",
+"text": "每次调用模型都会产生中间张量和缓存，Python 垃圾回收不及时释放显存，累积后表现为泄漏。可在每次推理后主动清空缓存并触发回收，或复用同一个模型实例而不是反复新建。更根本的是把模型加载提到循环外，推理包在无梯度上下文里，减少不必要的显存占用，兼顾吞吐和稳定性。",
+"license": "CC BY-SA 4.0",
+"originalText": "Ok so I am posting my solution for anyone else having this issue. After each call to the model as I release GPU memory using and it works perfectly."
+},
+"76031163": {
+"author": "ChethiyaKD",
+"text": "常见原因是脚本执行时目标节点还没渲染，监听不到。可在manifest里声明内容脚本并设run_at为document_idle，或用MutationObserver等待菜单出现再插入。也可直接在manifest注入而不依赖addEventListener，同时确认选择器与页面结构匹配。",
+"license": "CC BY-SA 4.0",
+"originalText": "Looks like event isn't firing. https://stackoverflow.com/a/39993724/9814969 Or you can add in the manifest.json so the content.js would look like this without the addEventListener"
+},
+"78931599": {
+"author": "Rok Benko",
+"text": "单靠向量检索对精确词、专有名词容易漏，建议做混合检索：同时用关键词和向量两路召回，再按权重融合排序。权重可调，偏关键词适合查编号、术语，偏向量适合语义相近表达。取舍是融合增加实现和调参成本，但能互补单一方式的短板，明显提升相关性和稳定性。",
+"license": "CC BY-SA 4.0",
+"originalText": "Try to perform a hybrid search . All vector databases offer the hybrid search functionality. As stated in the official Weaviate blog : Hybrid search is a technique that combines multiple search algorithms to improve the accuracy and relevance of search results. It uses the best features of both keyword-based search algorithms with vector search techniques. By leveraging the strengths of different algorithms, it provides a more effective search experience for users. In simple terms, performing a hybrid search means that you search with both keywords and embedding vectors, where you set the parameter as a way to give a weight to these two. For example, setting to means keyword search only, while setting to means embedding vector search only. I've created a project with a hybrid search in the past where you can search for Lex Fridman's podcast insights without watching the full episodes. See the demonstration . Here's the file:"
+}
+}

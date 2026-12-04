@@ -1,0 +1,104 @@
+{
+"76240871": {
+"author": "andrew_reece",
+"text": "这类链内部有两个可定制提示：一个把历史对话和当前问题压缩成独立查询，另一个控制最终回答的生成风格。分别替换这两个提示，再把记忆对象传入链中，历史就会随每轮自动拼接。取舍是压缩提示写不好会丢上下文，回答提示过强又可能压过检索内容，需要分别调试。",
+"license": "CC BY-SA 4.0",
+"originalText": "Here's a solution with , with memory and custom prompts, using the default chain type. There are two prompts that can be customized here. First, the prompt that condenses conversation history plus current user input ( ), and second, the prompt that instructs the Chain on how to return a final response to the user (which happens in the ). Now we can initialize the with the custom prompts. Note that this calls under the hood, which allows for an optional kwarg (that's what we can customize). This is used to set the , which then goes to initialize the . We can test the setup with a simple query to the vectorstore (see below for example vectorstore data) - you can see how the output is determined completely by the custom prompt: And memory is working correctly: Example vectorstore dataset with ephemeral ChromaDB instance:"
+},
+"74228640": {
+"author": "Kyle F. Hartzenberg",
+"text": "常规模型输入上限约千级 token，长文可用 LED 或 PEGASUS-X 这类支持上万 token 的编码器结构，也可先抽取再生成，或按主题切块分别摘要后拼接，切块要避免截断话题。代码类文章需区分源码与说明文字，摘要目标不同，建议先用小样本试跑再定模型。",
+"license": "CC BY-SA 4.0",
+"originalText": "Question 1 Are there any summarization models that support longer inputs such as 10,000 word articles? Yes, the Longformer Encoder-Decoder (LED) [1] model published by Beltagy et al. is able to process up to 16k tokens. Various LED models are available here on HuggingFace. There is also PEGASUS-X [2] published recently by Phang et al. which is also able to process up to 16k tokens. Models are also available here on HuggingFace. Alternatively, you can look at either: Extractive followed by abstractive summarisation, or Splitting a large document into chunks of (e.g. 1024), summarise each, and then concatenate together. Care will have to be taken as to how the documents are chunked as to avoid chunking mid-way through particular topics, or having a relatively short final chunk that may produce an unusable summary. Question 2 What are the optimal output lengths for given input lengths? Let's say for a 1,000 word input, what is the optimal (minimum) output length (i.e. the min. length of the summarized text)? This is a very difficult question to answer as it hard to empirically evaluate the quality of a summarisation. I would suggest running a few tests yourself with varied output leng"
+},
+"75725818": {
+"author": "cronoik",
+"text": "可用低内存加载选项，让权重先落在元设备上再按需分片载入，避免一次性在 CPU 上构造完整参数副本，从而压低峰值内存。代价是需要较新版本的加速库和 PyTorch 支持，加载路径更复杂，首次推理可能稍慢，适合显存或内存受限的场景。",
+"license": "CC BY-SA 4.0",
+"originalText": "You could try to load it with low_cpu_mem_usage : Please note that requires: Accelerate >= 0.9.0 and PyTorch >= 1.9.0."
+},
+"75779098": {
+"author": "Akram Al-Qaifi",
+"text": "该接口本身无状态，不依赖 session 或 cookie，服务端不保存对话。维持上下文只能由客户端把历史消息按角色顺序拼进每次请求，并附带系统消息设定人设。取舍是历史越长 token 开销越大，需要截断或摘要旧消息；系统消息的约束力也有限，不能完全依赖它控制行为。",
+"license": "CC BY-SA 4.0",
+"originalText": "I searched a lot and tried many ways, and the reason is that ChatGPT doesn't rely on sessions nor cookies as the answer is being processed and sent via API. To keep context with ChatGPT I did not find a better way than to send part of the previous conversation to the API using the following code: or Note: If you do not enter system message, the default message will be written, which is \"You are a helpful assistant.\" According to the ChatGPT team, The current version does not support system messages professionally, But they are working to ensure that system messages have an impact on conversations. You can learn more by trying the OpenAI Playground"
+},
+"76988747": {
+"author": "Felix Kemeth",
+"text": "记忆对象通常暴露历史消息列表，直接把它置为空列表即可清空全部记忆；要删部分就切片保留其余消息，再整体写回。取舍是直接改内部列表依赖实现细节，版本升级可能失效，更稳妥的是用官方提供的清除接口，或按消息条数做滚动截断，避免无限增长。",
+"license": "CC BY-SA 4.0",
+"originalText": "If is an instance of , for example, you can access past messages with . The method sets to an empty list, so it deletes all memory. See here and here for the respective code parts. What you can do is to, for example, delete the last two messages. To overwrite them, you could then use update Oct 2024 I could delete last 8 instances by where is created at the beginning using"
+},
+"41708106": {
+"author": "aevil3",
+"text": "关键是投影配置文件里只写张量名而不带取值表达式，并让检查点、配置文件和元数据表放在约定目录下，启动 TensorBoard 后即可按名字找到对应嵌入并挂上标签。也可在配置里显式写绝对路径，但目录分散时更易出错，集中放置最省事。",
+"license": "CC BY-SA 3.0",
+"originalText": "I had the same problem and it is soloved now :) Essentially, all you need to do is following 3 steps: save model checkpoint, supposing ckeckpoint's directory is ; place projector_config.pbtxt and metadata.tsv in ; run and click the Embedding Tab the content of projector_config.pbtxt is : This is the key to link the embedding to metadata.tsv. In tf.Session(), we often get the embedding's value like . But in projector_config.pbtxt , we just type . Generally, we can specify the checkpoint path and metadata_path in projector_config.pbtxt so that we can place checkpoint , projector_config.pbtxt and metadata.tsv in different directories. But i think it is too complicated. I just solved it as above. the result shown here"
+},
+"78534769": {
+"author": "Ankush Bhagat",
+"text": "Gemini 接口同样不保存会话状态，每次请求都要把历史对话按角色整理成消息列表一并传入，模型才能基于前文回答。交互模式下每轮追加新消息再整体发送。取舍是历史全量传入会推高 token 成本和延迟，长对话需截断或摘要，只保留与当前问题相关的部分。",
+"license": "CC BY-SA 4.0",
+"originalText": "You have to include your chats to the list to make gemini to remember their chat history. Example data: Response: for interactive mode you have to include into list to make gemini to remember their chat history.: Example data: Response:"
+},
+"75682331": {
+"author": "Masoud Gheisari",
+"text": "会。计费按单次请求的输入加输出 token 总数算，历史消息每次都要随请求重发，因此之前轮次的 token 会被反复计入。控制成本需主动裁剪或摘要历史，只保留必要上下文，代价是可能丢失早期信息，影响多轮连贯性。",
+"license": "CC BY-SA 4.0",
+"originalText": "As mentioned in OpenAI document : The total number of tokens in an API call affects how much your API call costs, as you pay per token Both input and output tokens count toward these quantities. For example, if your API call used 10 tokens in the message input and you received 20 tokens in the message output, you would be billed for 30 tokens. To see how many tokens are used by an API call, check the usage field in the API response Each time you previous chats to , the number of will increases. So all tokens of previous messages will be considered in the bill."
+},
+"75480406": {
+"author": "Derek O",
+"text": "把历史输入输出存下来，拼进下一次提示，模型就能看到上下文。做法简单但受上下文长度限制，轮次越多越贵也越容易超限，通常只保留最近若干轮或做摘要压缩，并设退出条件避免死循环。",
+"license": "CC BY-SA 4.0",
+"originalText": "One possibility would be to store the inputs and outputs somewhere, and then include them in subsequent inputs. This is very rudimentary but you could do something like the following: This program would be able to recall the last input and output, and provide that information along with the current prompt. You could include more lines of input and output depending on how much \"memory\" you want your program to have, and there is also a text limit ( ), so you may need to adjust the wording so that the entire prompt makes sense. And to avoid an infinite loop, we can have a condition to exit the while loop."
+},
+"79776520": {
+"author": "Ajeet Verma",
+"text": "模型本身没有持久记忆，每次请求只看到当前传入的聊天历史。问“我叫什么”被当成知识回忆任务，模型没有内部存储就答不知道；问“你记得吗”被当成对话理解任务，模型会去翻当前请求里的历史并提取名字。这是模型行为差异，不是框架记忆失效，换模型表现可能不同。",
+"license": "CC BY-SA 4.0",
+"originalText": "Here are the 3 runs with your code (with the same model, i.e. ) and different prompts: 1st run: your prompt (What's my name?) 2nd run: prompt (Do you know my name?) 3rd run: prompt (Do you remember my name?) As you can see, it does have the chat history/memory. then Why “What’s my name?” fails but “Do you know/remember my name?” works Gemini (and most LLMs) does not have “structured” memory unless we feed it back. When you ask “What’s my name?” , the model interprets it literally as a knowledge recall task. Since it doesn’t have an internal persistent memory store, it defaults to “I don’t know your name.” When you ask “Do you know my name?” or “Do you remember my name?” , the model interprets this more conversationally and looks at the immediate chat history in the same request, so it correctly extracts “Bob” . So, this is not LangGraph memory failing , it’s a model behavior in Gemini . The example shown on the official documentaion: https://python.langchain.com/docs/tutorials/agents/ is using which behaves different from Gemini models. Here's another examples with the exact same code but with different model from Ollama. output:"
+},
+"79687931": {
+"author": "imv",
+"text": "MemorySaver 没有内置的删除 thread 接口，只能自己想办法。常见做法是直接操作其内部存储结构，按 thread_id 清掉对应的检查点数据，或改用支持删除的持久化存储后端。设计时要考虑会话生命周期管理，避免历史无限累积。",
+"license": "CC BY-SA 4.0",
+"originalText": "as far as I've investigated there is no built in way to delete a thread, which doesn't make sense in my opinion if that's the case. Anyways here is a workaround: https://github.com/langchain-ai/langchain/discussions/19744"
+},
+"76030084": {
+"author": "Sergio B.",
+"text": "该接口本身无状态，每次请求都要把完整对话历史一起发过去，模型才能从上下文中提取前文。另一种是改用 Assistant API，它原生管理会话线程，服务端保存历史，客户端不用每次拼全量消息，更省事但当时处于 beta。取舍在于控制力与维护成本。",
+"license": "CC BY-SA 4.0",
+"originalText": "You have 2 options here. Use the Chat Completion API, that will be soon obsolete, or use the new Assistant API, the latter is exactly what you need. With the Chat Completion API you must add all the conversation texts every time you post a question, in that case ChatGPT will be able to extract from the previous question/answers the context and history of the conversation. With the new Assistant API (at the moment in beta version) that is done more efficiently and with less effort from your side because they have been developed to deal with what you need (test the assistant API playground on OpenAI website to check it). They released the assistant API a couple of weeks ago."
+},
+"78301939": {
+"author": "Iaroslav Sobolev",
+"text": "后端把 OpenAI 的响应包了一层再返回，结构已和原始 API 不同，前端却按原始格式解析，字段取不到就出错。应先确认后端实际返回的 JSON 形状，再调整前端取值路径与之匹配，或在后端统一透传原始结构，避免两边约定不一致。",
+"license": "CC BY-SA 4.0",
+"originalText": "The backend returns a response in a format different from what the frontend expects. From server.js This will produce json response However on the frontend act as if backend return raw response straight from the openai api Here is a fix of the frontend code to match response shape from the backend:"
+},
+"78613782": {
+"author": "elel-dev",
+"text": "状态实体和文件都存放在微软托管、逻辑隔离的安全存储中，默认一直保留，除非显式按线程 ID 删除；在 Playground 清空运行不会删线程。存储本身不计费，且符合 GDPR 等合规要求。设计时要考虑显式清理策略，避免数据长期堆积。",
+"license": "CC BY-SA 4.0",
+"originalText": "I've received an answer by @AshokPeddakotla-MSFT in the Microsoft Learn forum. The link to the thread is here . TLDR: where is the data stored? There are two types of data stored in the Assistants API: Stateful entities: Threads, messages, and runs created during Assistants use. Files: Uploaded during Assistants setup or as part of a message. Data is stored in a secure, Microsoft-managed storage account that is logically separated. for how long? All used data persists in this system unless you explicitly delete this data. Use the delete function with the thread ID of the thread you want to delete. Clearing the Run in the Assistants Playground does not delete threads, however deleting them using delete function will not list them in the thread page. is there a cost associated with this? Storage has no direct cost related to it . For more information, see the pricing page . is gdpr compliant? The Assistant API adheres to relevant data protection regulations, such as GDPR and CCPA , to ensure that user data is handled responsibly and in compliance with applicable laws."
+},
+"78836094": {
+"author": "D.lola",
+"text": "核心是把上下文和当前问题分开组织，不要混成一段。通常用模板把历史消息按角色拼成对话记录，再单独附上本轮问题，让模型区分哪些是背景、哪些是要回答的内容。这样既保留多轮信息，又避免当前问题被历史淹没，便于控制长度和裁剪。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can pass your context or your question however you decide but i think fundamentally, your context should be separate from question You can also pass your context easily using this template I have provided To something like this below."
+},
+"79264911": {
+"author": "Rok Benko",
+"text": "会。thread 保存全部消息，每次提问都把整段历史送入模型，所以短消息也可能消耗大量 token，长会话成本会快速上升。官方会在超出上下文窗口时截断，单 thread 也有消息数上限。实践中应定期新建 thread 或裁剪历史，用成本换上下文连续性。",
+"license": "CC BY-SA 4.0",
+"originalText": "Token consumption in the Assistants API can be very, very high if you use the same thread for a long time because the thread is storing message history and passing the whole thread to the API every time you ask a new question using the existing thread. After some time, a single message you ask the Assistants API can cost a lot, even if the message is short. See the past discussion : / ... / The message contains around 1000 tokens, checked via https://platform.openai.com/tokenizer / ... / This code takes around 250,000 tokens to complete. The image shows today's token usage for three requests. What the developer didn't understand is that your recent message might contain 1,000 tokens, but you also need to keep in mind that hundreds of messages that were either asked by you or answered by the assistant in the past were also sent to the Assistants API. There is, however, a limit of 100,000 messages per thread. As stated in the official OpenAI documentation : The contents of the messages your users or applications create are added as Message objects to the Thread. Messages can contain both text and files. There is a limit of 100,000 Messages per Thread and we smartly truncate any conte"
+},
+"64773220": {
+"author": "Valentin Mac&#233;",
+"text": "推荐用包装器包住原环境，在 step 和 reset 里插入状态处理逻辑。这样原环境代码不动，逻辑可复用、可叠加，也便于单独测试。代价是多一层调用开销和调试复杂度，但比直接改源码更安全，升级环境时也不易冲突。",
+"license": "CC BY-SA 4.0",
+"originalText": "I recommend you to make a wrapper for your gym environment that adds a treatment in the and functions Here is a bit of code to illustrate the idea : With this method your do not need to make any change to the original environment, which is generally a good idea"
+}
+}

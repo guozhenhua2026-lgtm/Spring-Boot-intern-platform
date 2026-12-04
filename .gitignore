@@ -1,0 +1,49 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Backend build output and runtime files
+backend/target/
+backend/uploads/
+backend/temp/
+backend/app.log
+*.log
+logs/
+
+# IDE and local tooling
+.idea/
+.vscode/
+.codex/
+.agents/
+*.iml
+
+# Generated review, screenshots, and local automation
+.shots/
+.taste-skill/
+run-logs/
+review-*.txt
+frontend/*.cjs
+frontend/playwright-report/
+frontend/test-results/
+install-git.cmd
+
+# Local database and operating-system files
+*.local
+*.db
+Thumbs.db
+.DS_Store
+
+# Legacy third-party recruitment snapshots and collectors.
+# These remain in the local workspace for comparison but are not part of the
+# public, company-career-site dataset.
+sql/real_jobs.sql
+sql/raw/官网实习岗位.csv
+scripts/build_multi_source_sql.py
+scripts/fetch_shixiseng_jobs.py
+scripts/sxs_*

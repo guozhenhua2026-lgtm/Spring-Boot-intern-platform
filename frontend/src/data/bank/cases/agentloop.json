@@ -1,0 +1,290 @@
+{
+"76551067": {
+"author": "bdolan",
+"text": "Document 本质是文本加元数据的容器，构造时把字符串放进 page_content，元数据用字典传入。若接口要求列表，就包成单元素列表再批量处理。注意不要把原始字符串直接当 Document 用，否则后续切分和检索拿不到元数据。批量场景统一转成 Document 列表，便于流水线处理。",
+"license": "CC BY-SA 4.0",
+"originalText": "I had a similar issue and I noticed the API calls for a list, so try"
+},
+"76950609": {
+"author": "Hongbo Miao",
+"text": "两者最终都继承自基础语言模型，但 OpenAI 走文本补全接口，带更多通用任务属性；ChatOpenAI 走对话模型接口，按消息角色组织输入，提供聊天相关方法。做聊天机器人选 ChatOpenAI 更自然，纯文本补全任务用 OpenAI 即可。选型看交互形态，不要混用消息格式和补全格式。",
+"license": "CC BY-SA 4.0",
+"originalText": "TL;DR Based on my research, class includes more generic machine learning task attributes such as , , , , , . class provides more chat-related methods, such as , to make it more user-friendly when build chatbot related applications. Class Inheritance Upon reviewing the source code, here's what I've discovered. Listed below are the class inheritances for both the and classes, along with their respective class attributes and methods. OpenAI OpenAI ← BaseOpenAI ← BaseLLM ← BaseLanguageModel ChatOpenAI ChatOpenAI ← BaseChatModel ← BaseLanguageModel Comparison Let's begin our comparison, moving from the fourth column to the first column. Fourth Column Both classes ultimately inherit from the base class . Third Column and are very similar with slightly difference: For OpenAI's , it includes additional methods: For ChatOpenAI's , it includes an extra method: Second Column The second column contains the class, which primarily exists due to the presence of higher-level classes and . However, they all share the same class attributes and methods. First Column At the top-level class (first column): class includes more generic machine learning task attributes such as , , , , , . class provides m"
+},
+"77407632": {
+"author": "jeff",
+"text": "两条路：一是用模型自带的 JSON 模式，在请求里开启后模型只生成合法 JSON；二是用结构化输出解析器，定义目标 schema 并挂到链上，框架会在调用前把格式要求拼进提示词，再把返回解析成对象。前者依赖模型能力，后者更通用但需处理解析失败，提示词内容仍要与 schema 对应。",
+"license": "CC BY-SA 4.0",
+"originalText": "Update Nov. 6, 2023 OpenAI announced today a new “JSON Mode” at the DevDay Keynote. When activated the model will only generate responses using the format. You can refer to the official docs here . Original Answer That's a great question and provides an easy solution. Look at LangChain's if you want a quick answer. It is the recommended way to process LLM output into a specified format. Here's the official link from the docs: JavaScript : https://js.langchain.com/docs/how_to/output_parser_structured/ Python: https://python.langchain.com/docs/how_to/output_parser_structured/ Side note: I wrote an introductory tutorial about this particular issue but for Python, so if anyone else is interested in more details you can check it out here . The example below does not use , but will ensure that the output is processed as without specifying this explicitly in your system prompt. How it works In order to tell LangChain that we'll need to convert the LLM response to a output, we'll need to define a and pass it to our . Defining our : Here's an example: Adding it to our : Invoking our chain with : Go ahead and log the method before you call if you'd like to see the output. When we pass to the"
+},
+"77625508": {
+"author": "FlightPlan",
+"text": "可通过回调处理器在方法配置中挂载，实现局部详细输出；全局调试仍可用 LCEL 的 debug 开关。取舍在于回调更灵活、可针对特定对象，但输出格式与原生 verbose 不完全一致；全局开关简单却噪音大，GUI 场景可接 LangSmith 等追踪工具。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can add a callback handler to the method's configuration. Like this: Code with change incorporated: The output isn't the same as the original \"verbose mode\", but this is the closest alternative. Alternatives For more targeted output or less \"verbosity\" Try attaching a callback handler to specific objects. For example: You can learn more about customizing callbacks here For high verbosity Global debug still works with LCEL: For a GUI you can use weights and biases or langsmith"
+},
+"78404535": {
+"author": "skaleio",
+"text": "pip 包、GitHub 源码与文档版本不同步，导致结构化输出逻辑不一致。取舍是临时把 GitHub 上的实现复制为本地模块并替换导入，等 PyPI 更新后再回退；代价是需自行跟踪上游变更，避免本地补丁与新版冲突。",
+"license": "CC BY-SA 4.0",
+"originalText": "Hobakjuk found the issue: pip, github, webdoc versions of ollama_functions are out of sync. which requires a temp workaround until the pypi version is updated. The Workaround involves: ctrl+c copy code contents from github ollama_functions.py make a local file, ctrl+v paste code into it in your python code then import the 'patched' local library by replacing with keep track of your code"
+},
+"76405986": {
+"author": "Licheng",
+"text": "verbose 输出只走日志，没有 API 直接取回。可行做法是开启返回中间步骤的选项，让链在结果里带上中间步骤，再从中读取工具调用和观察值。代价是结果结构变复杂、日志与数据分离，适合调试而非生产。",
+"license": "CC BY-SA 4.0",
+"originalText": "I don't find any API to save verbose output as a variable. However, I think an alternative solution to the question can be achieved by access intermediate steps in this link . That is set , and use instead of . Finally, you can access the intermediate steps in Hope this will help."
+},
+"76364591": {
+"author": "Aviran",
+"text": "给工具配置提前结束的布尔标记，工具处理完输入后由它触发终止，并把工具输出作为链的最终结果返回。这样终止逻辑放在工具侧而非链侧，控制集中但耦合变高，需保证标记只在真正该停时置位。",
+"license": "CC BY-SA 4.0",
+"originalText": "In order to end the chain when the a langchain has completed running, the tool must be configured with boolean flag declared in to The chain will be terminated by the using the tool, when the tool is finished processing a given input. Returning the tool's output through ."
+},
+"76482024": {
+"author": "yxre",
+"text": "在提示模板里明确要求输出结构化格式，比如 JSON 含答案字段和引用片段列表，并说明无依据时直接说不知道。模型对显式指令敏感，格式约束越具体越易解析；代价是提示变长，且需容错解析不合规输出。",
+"license": "CC BY-SA 4.0",
+"originalText": "ChatGPT is very flexible, and the more explicit you are better results you can get. This link show the docs for the function you are using . there is a parameter for langchain.prompts.BasePromptTemplate that allows you to give ChatGPT more explicit instructions. It looks like the base prompt template is this Use the following knowledge triplets to answer the question at the end. If you don't know the answer, just say that you don't know, don't try to make up an answer.\\n\\n{context}\\n\\nQuestion: {question}\\nHelpful Answer: You can add in another sentence giving ChatGPT more clear instructions Please format the answer with JSON of the form { \"answer\": \"{your_answer}\", \"relevant_quotes\": [\"list of quotes\"] }. Substitutde your_answer as the answer to the question, but also include relevant quotes from the source material in the list. You may need to tweak it a little bit to get ChatGPT responding well. Then you should be able to parse it. ChatGPT has 3 message types in the API User - a message from an end user to the model model - a message from the model to the end user system - a message from the prompt engineer to model to add instructions. Lang chain doesn't use this since it's a o"
+},
+"79375332": {
+"author": "Yilmaz",
+"text": "它先把工具转成兼容 OpenAI 工具调用格式的字典，再通过绑定机制把这份元数据挂到模型实例上，调用时才随请求一起发出。本质是延迟绑定：不立即调用，只附加配置，好处是复用同一模型实例，代价是元数据与实例状态耦合。",
+"license": "CC BY-SA 4.0",
+"originalText": "in here: This code shows that the tools are first “formatted” to which is : Here is from github-langchain : from its comments this function returns A dict version of the passed in tool which is compatible with the OpenAI tool-calling API. This formatted tools is then passed to the parent’s bind method, which stores the tool metadata (via a RunnableBinding) for later use during prompt construction. then method in class: creates a , which attaches the formatted tool metadata (via kwargs) to the model instance. eventually method ensures that when the LLM call is eventually made, the model has access to all the tool metadata. is designed to wrap a base Runnable (like your LLM) and attach additional configuration or parameters (tool metadata, API settings, etc.). It essentially creates the current state with all the bound parameters so that when the is later invoked, all those extra details are available. When RunnableBinding is invoked, it first ensures all configurations are correctly formatted using ensure_config. method of BaseLLM class from here this is from here"
+},
+"76633711": {
+"author": "Xiaomin Wu",
+"text": "它在按分隔符切分后会做一次合并：累计长度未超过 chunk size 就继续拼接相邻片段，以减少碎片。所以短文本会被并回较大块。想保留细粒度就调小 chunk size 或关闭合并逻辑，代价是块数变多、上下文连续性下降。",
+"license": "CC BY-SA 4.0",
+"originalText": "Accord to the split_text funcion in RecursiveCharacterTextSplitter this will merge the items if the cusum is less than chunk size in your example is 10"
+},
+"79130919": {
+"author": "Yash",
+"text": "OpenAI 连接器不正式支持本地模型的函数调用，应改用 Ollama 连接器并升级 Semantic Kernel 到最新版。取舍在于本地部署需自行保证模型支持工具调用协议，连接器只负责适配，能力边界由模型决定。",
+"license": "CC BY-SA 4.0",
+"originalText": "Function calling for local models isn't officially supported when using the OpenAI connector via . For more details, see this github issue . Instead, use the OllamaConnector with for local function calling. Here’s a sample implementation of Ollama with function calling for reference. Note : This may require an updated version of the Semantic Kernel(As of now is the latest version)."
+},
+"78925963": {
+"author": "tituszban",
+"text": "提示工程本身不精确，应把工具参数结构写清楚：用文档字符串说明或用 Pydantic 定义 schema，描述越具体越可靠。调试时把温度设为 0 获得可复现输出，但还要用多样提示测试，避免只对单一输入有效。",
+"license": "CC BY-SA 4.0",
+"originalText": "Prompt engineering (what you are attempting here), is far from an exact science. However, there are ways you can clarify the schema of the tool. One example ( from their docs ) is getting it to parse your docstrings: See docs here But even more reliable would be to create your schema with Pydantic (great tool in general), again, from their docs : In general, the more detail you provide, regarding the shape and nature of the tools and the data, the better results you can expect. You may also want to consider setting your temperature to 0, so you get repeatable responses for any given prompt, which should help with debugging, but you need to test with a higher range of prompts to ensure reliable behaviour"
+},
+"76517720": {
+"author": "Avinash Gaur",
+"text": "agent 里提供的信息大多只作为提示上下文，模型未必知道数据结构和可用操作。应补充自定义说明，把列名、类型、示例和期望命令讲清楚，让模型生成正确代码。取舍是提示变长占上下文，但能显著提升执行成功率。",
+"license": "CC BY-SA 4.0",
+"originalText": "Most of the information you provide in Langchain agents is supposed to be for prompt context. Add the below code to provide custom information for your agent. It worked for me."
+},
+"76388280": {
+"author": "Jordy",
+"text": "先加载文档并切分成块，设置重叠保留跨块上下文；再为每块生成向量存入向量库。查询时按相似度只取最相关片段填入提示模板，而非整篇文档。取舍是切分粒度影响召回与上下文占用，需平衡块大小和重叠。",
+"license": "CC BY-SA 4.0",
+"originalText": "So you have you document(s) that contain a lot of text. LangChain can load these documents and get the text from these documents. As the text is too big to be used for the context it needs to be splitted into several chunks. This can for example be done with LangChain's . You'll have to determine the size of the chunks, so it again won't be to large to be used for the context size. By setting a chunk overlap you can keep context between the chunks. After you have your desired chunks you'll need to create embeddings for each of these chunks, for example by using the . These embeddings will be used to find to most relevant chunks of texts based to answer the query. This means that it will not use the entire content of the documents for the context, but only the most relevant parts of the document. These chunks and embeddings are stored into the vector database. When the relevant chunks are found these can be passed into a prompt template. For example a default prompt template in LangChain's looks like this: This is then passed to the LLM to generate an answer."
+},
+"76933933": {
+"author": "ZKS",
+"text": "通过系统角色设定和少量精确示例约束模型行为，明确无答案时的固定话术；再在链外层加判断，检索为空或置信度低时直接返回兜底文案，不交给模型自由生成。开启详细日志便于观察中间步骤，权衡灵活性与可控性。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can handle this with precise set of examples and role of AI assistant. I am setting verbose = 1 in LLMChain so that you can see the observation/execution.."
+},
+"78472764": {
+"author": "Mischa",
+"text": "核心是绕开模型原生结构化输出能力不足的问题，改用包装层把工具调用或提示约束转成结构化解析。取舍在于：包装层增加一次解析和校验，延迟略高，但比依赖模型自觉输出 JSON 更可靠；同时要处理字段缺失和类型不符的兜底。",
+"license": "CC BY-SA 4.0",
+"originalText": "I found a solution in these two blog posts: here and here . The key is to use the package, which is a wrapper around . This means is not necessary. Here is an example based on the blog posts:"
+},
+"79482283": {
+"author": "Maltion",
+"text": "Presidio 依赖底层 NLP 模型的语言支持，默认模型对波兰语覆盖不足。需要按 spaCy 要求补充或替换对应语言模型，并确认识别器加载的是该模型。取舍在于多语言模型体积更大、启动更慢，但能提升非英语实体召回。",
+"license": "CC BY-SA 4.0",
+"originalText": "After some test I was able to find the solution: The output look like this: You need to directly add with formatted according to spaCy's requirements. I believe there's something missing or unclear in the documentation, which is causing the misunderstanding."
+},
+"76961512": {
+"author": "ZKS",
+"text": "在查询里显式点名该工具，并在工具的 _run 里加日志确认是否被触发。机制上 agent 靠模型自主决策选工具，提示里点名能提高命中率但不保证；加日志便于排查是模型没选还是工具执行出错。取舍是强制点名会降低灵活性，适合调试或关键路径。",
+"license": "CC BY-SA 4.0",
+"originalText": "When running an agent query, you can explicitly mention about the custom tool. Also, in your _run() function, you add custom log for tracking when custom tool is been called."
+},
+"76920387": {
+"author": "ZKS",
+"text": "改用 ChatPromptTemplate，把上下文放进系统或人类消息，历史用 AI 与人类消息交替拼进提示。机制是让模型在每轮都看到背景信息，而不是只靠记忆链累积。取舍是上下文越长 token 消耗越大，需要截断或摘要，且要避免与历史消息重复冲突。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can use ChatPromptTemplate, for setting the context you can use HumanMessage and AIMessage prompt. Below is the working code sample"
+},
+"77570838": {
+"author": "lif cc",
+"text": "先确认是输入还是输出超限，再控制上下文长度：裁剪历史、摘要旧对话、限制检索片段数量，并给输出留足额度。机制是模型有硬性窗口，超了直接报错。取舍是裁剪会丢信息，摘要增加一次调用成本，需要按场景平衡保留精度与费用。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can fix this by the suggestion: context length. Code like here:"
+},
+"77753658": {
+"author": "spec",
+"text": "本地模型无需注册，关键是选对量化格式，如 GGUF/GGML，并按格式用对应运行时加载，再由 LangChain 封装调用。取舍是量化越小越省显存、CPU 也能跑，但精度和生成质量会下降；大模型则更依赖 GPU。",
+"license": "CC BY-SA 4.0",
+"originalText": "No registration is required to utilize on-prem local models within ecosystems like Hugging Face (HF). Similarly, using Langchain does not involve any registration requirements. Various model formats, such as GGUF and GGML, are employed for storing models for inference and can be found on HF. It is crucial to consider these formats when attempting to load and run a model locally. For instance, consider TheBloke's Llama-2-7B-Chat-GGUF model, which is a relatively compact 7-billion-parameter model suitable for execution on a modern CPU/GPU. To run the model, we can use Llama.cpp from Langchain: And get output from the LLM: Bjarne Stroustrup is a Danish computer scientist who created C++. - He was born in Aarhus, Denmark on August 5, 1950 and earned his PhD from Cambridge University in 1983. - In 1979 he began developing the programming language C++, which was initially called \"C with Classes\". - C++ was first released in 1983 and has since become one of the most popular programming languages in use today. Bjarne Stroustrup is known for his work on the C programming language and its extension to C++. - He wrote The C Programming Language, a book that helped establish C as a widely used"
+},
+"79807713": {
+"author": "Ajeet Verma",
+"text": "LangChain 会把方法包装成 StructuredTool，但绑定方法已隐含 self，运行时又传一次，导致参数重复。工具需要普通可调用对象，不能是绑定方法。解决是用闭包或包装函数捕获实例，把方法转成无绑定签名的普通函数再注册为工具。",
+"license": "CC BY-SA 4.0",
+"originalText": "You get that error because on a bound instance method is not supported. When you decorate a method like: LangChain wraps it as a StructuredTool , but since it’s already bound (i.e. is already attached), at runtime it gets passed another implicit → so Python sees two args → and thus: TypeError: StructuredTool._run() got multiple values for argument 'self' In a nutshell: tools need to be plain callables, not bound methods . So, To fix this you can wrap the instance method into a closure that captures : here's a full working solution: output (response): To test this code, I created a file that consists of the document And you can notice in the response that means it calls the defined tool and follows the prompt to summarize the output (check the AIMessage): output:"
+},
+"76451997": {
+"author": "Patrick Collins",
+"text": "在初始化检索器或链对象时传入截断数量参数，内部会在拼上下文前按该上限裁剪文档，减少送入模型的 token。本质是牺牲部分召回内容换成本和窗口合规，需按模型上下文与答案质量调阈值，避免截掉关键片段。",
+"license": "CC BY-SA 4.0",
+"originalText": "Summary When you initiate the object, pass in a amount. This will automatically truncate the tokens when asking openai / your llm. Longer explainer In the of there is a function that is called when asking your question to deeplake/openai: Which reads from the vector database, and adds that as context to your doc's text that you upload to openai. The reads from the class instance variable to truncate the size of the input docs."
+},
+"78366661": {
+"author": "Aaron",
+"text": "常见原因是向量搜索索引未建或索引名与代码里指定的不一致，导致查询走不到索引而返回空。需先在 MongoDB 创建对应维度的向量索引并保证名称匹配。相比自动建索引的托管库，自建环境要手动维护索引与维度一致性。",
+"license": "CC BY-SA 4.0",
+"originalText": "So I was able to get this to work in MongoDB with the following code: At this point, I did get the same results that you did. Before it would work, I had to create the vector search index and I made sure it was named the same as what is specified in : FWIW - It was easier for me to do in Astra DB (I tried this first, because I am a DataStax employee): Worth noting, that Astra DB will create your vector index automatically based on the dimensions of the embedding model."
+},
+"76738106": {
+"author": "MDan",
+"text": "该参数要传嵌入模型对象而非向量列表，由模型负责把文本转成向量。还可传入 Qdrant 官方客户端复用连接，避免每次重建并重复传文档。取舍在于复用客户端省开销，但要自行管理集合与索引生命周期。",
+"license": "CC BY-SA 4.0",
+"originalText": "So turns out I misunderstood the documentation. the object should not be a list of embeddings but rather a model such as s-BERT or openAI's embedding model. You can provide a qdrant_client from qdrants official client (qdrant-client) which allows you to define a langchain Qdrant client without providing the documents each time. Here is an example from Qdrants documentation on how it should be done:"
+},
+"76369038": {
+"author": "Nick ODell",
+"text": "入库前给每个文档设置 metadata 字典，写入来源、页码等标识，再交给向量库保存。查询返回的文档对象会带回这些元数据，读取即可定位出处。代价是元数据占用存储并需在切分时正确继承，否则溯源会丢失。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can add metadata to each of those documents by setting on each document to a dictionary. The dictionary could be something like or , to give some examples. Then, pass those documents to . Later, when you get a object back from one of the query methods, you can use to get the metadata back."
+},
+"76247540": {
+"author": "Carlos Luis Rivera",
+"text": "该报错多与底层解析器处理大页面时的缓冲限制有关。可先安装 libmagic 等解析依赖，确保 HTML/PDF 解析链路完整，再调整解析器参数或拆分输入。取舍是增大缓冲提升吞吐但占内存，拆分则更稳但增加调用次数。",
+"license": "CC BY-SA 4.0",
+"originalText": "Infact, installing libmagic via Python solved my problem. It may be necessary to install the following package to parse an HTML (and PDF) using ."
+},
+"77520963": {
+"author": "Pranjal Doshi",
+"text": "把封装里的 base_url 指向本地服务地址，api_key 填任意非空字符串以通过校验，model 设为实际部署的模型名，其余参数照常。本质是复用 OpenAI 协议做适配，取舍在于依赖接口兼容性，本地服务若不支持某些参数或流式行为，需要自行降级处理。",
+"license": "CC BY-SA 4.0",
+"originalText": "It turns out you can utilize existing wrapper from langchain and update with the url where your llm is running which follows openai schema, add any dummy value to can be any random string but is necessary as they have validation for this and finally set to whatever model you've deployed. Rest other params are same as what you'll set in openai, if you want you can set it."
+},
+"76621589": {
+"author": "codeananda",
+"text": "把同步调用换成异步接口并用 asyncio 并发调度，多个请求可重叠等待网络 IO，因此比逐个串行快很多。要注意整条链路都必须是异步的，混入同步阻塞会拖垮并发；同时需控制并发数，避免触发服务端限流或内存压力。",
+"license": "CC BY-SA 4.0",
+"originalText": "Changing to did the job! Now it works (damn these methods are much faster than doing it sequentially)"
+},
+"79913888": {
+"author": "Amira",
+"text": "会。历史消息包括工具调用块都会随每次请求发送，token 消耗随之累积。LangChain 不会自动裁剪，它保留这些是为了让模型知道之前用过哪些工具；有 tool_use 块时输入不会重复发送，因为已在 tool_calls 字段里。内容大时需自己剥离旧工具调用、缩短历史或用摘要替换。",
+"license": "CC BY-SA 4.0",
+"originalText": "do get sent to the LLM on subsequent calls. I verified this the same way you did: by watching the input_tokens count jump when I added messages with tool calls vs without them. The tool_use block behaviour you noticed is actually LangChain being smart about avoiding duplication. When there's a tool_use block in the content list, it doesn't send those inputs again because they're already in the tool_calls field. It makes sense once you realize it, but it's kind of confusing at first! For your use case with potentially huge content, this can definitely balloon your token usage. You're essentially sending that entire file content back to the LLM on every subsequent call, which gets expensive quickly. So a quick approach that can work would either be to strip old tool calls before calling the LLM, or you can keep your message history short or replace bulky tool calls with summaries. The major thing to note is that LangChain doesn't automatically trim for you; it includes them so the LLM has context about what tools were used previously. But then if you're working with large inputs like file contents, you'll need to manage this yourself to avoid burning through tokens unnecessarily. I h"
+},
+"76450328": {
+"author": "Caue Paiva",
+"text": "先把文档切分并向量化入库，检索时按问题召回相关片段，再拼进提示模板交给大模型生成答案。关键取舍是切分粒度与召回数量：切太碎丢上下文，切太粗噪声多；召回太多挤占上下文窗口。相比照搬文档里的链式示例，更稳妥的是自己控制检索与提示组装，便于调试和替换模型。",
+"license": "CC BY-SA 4.0",
+"originalText": "Summary You need to use the Vector DB Text Generation tool in langchain, this tool will allow you to use your own documents as context for the chatbot to use for its answers.The example i will give below is slightly different from the chain in the documentation but i found it works better, not to mention the documentation talks mostly about getting text from a github repo, which isnt your case i suppose. code below is written in Python load the imports, LLM model and the document splitter create the prompt template create the function to make the post and run it"
+},
+"79672988": {
+"author": "Ahmad Abdallah",
+"text": "两者面向的接口不同：前者走文本补全接口，只支持 completion 类模型；后者走对话补全接口，才支持 gpt-4 等 chat 模型。选错封装就会报模型不存在。要用新模型应改用对话封装，本质是按模型能力匹配对应 API。",
+"license": "CC BY-SA 4.0",
+"originalText": "AzureChatOpenAI supports chat completion models, including newer models like . AzureOpenAI supports text completion models, but NOT chat completion models (like the new gpt-4 models). If you want to use gpt-4 models, stick with AzureChatOpenAI. More info here , and in the top banner:"
+},
+"78344470": {
+"author": "Csaba Toth",
+"text": "Agent Builder 的智能体可以复用 Dialogflow CX 的传统 API 来调用，通过会话接口发送用户输入并接收回复。要点是维护好会话 ID 以保持多轮上下文，鉴权用项目级凭证。取舍在于走传统 API 兼容性好但封装较薄，需要自己处理会话状态和错误重试，适合已有 CX 调用体系的团队。",
+"license": "CC BY-SA 4.0",
+"originalText": "Looks like the \"traditional\" Dialogflow CX API calls can invoke an Agent Builder agent:"
+},
+"79831868": {
+"author": "Emad Deve",
+"text": "工具内部持有数据库连接时，要让连接在工具调用期间保持存活，直到整个流程结束再释放，避免每次调用都重建连接。取舍是常驻连接省开销但要注意并发与超时，按调用建连更安全但慢。更规范的做法是把连接作为运行时依赖注入，而不是在工具里硬编码全局状态。",
+"license": "CC BY-SA 4.0",
+"originalText": "I solved it, and I'm not sure if this is best practice or not. I just use to keep the tool alive until the process finishes."
+},
+"79815843": {
+"author": "Ajeet Verma",
+"text": "工具返回 Command 更新状态时，必须带上与触发它的 AI 消息中 tool call 一致的 ID，否则图无法把结果对回原调用。可通过运行时注入的参数拿到当前状态和调用信息。取舍在于让工具直接改状态耦合更紧但省去额外节点，适合简单更新；复杂流程仍建议用独立节点处理状态变更。",
+"license": "CC BY-SA 4.0",
+"originalText": "The issue is that needs to be passed to the tool function. When a tool returns a Command with a , the must match the ID from the AI message's tool call. To fix it, you can use to access the : The ToolRuntime parameter is automatically injected and provides access to , state, context, and more. you can check the Tools documentation for details. working code: and now you can check the , to verify that it's calling the tool to update the name. output: and simply check the updated name: output:"
+},
+"77043020": {
+"author": "ar099968",
+"text": "先确认 Pydantic 版本。Pydantic v2 于 2023 年 6 月发布，LangChain 当时尚未适配，导致依赖冲突。解决方式是降级到 Pydantic v1 或升级 LangChain 到支持 v2 的版本。取舍在于：降级快但会锁死其他依赖，升级需验证整条链路兼容性。",
+"license": "CC BY-SA 4.0",
+"originalText": "I've run into this issue, I solved it using or install last v1 version Pydantic has released v2 version on June 30, 2023 and langchain integration is not compatible"
+},
+"78503492": {
+"author": "user23640624",
+"text": "LangGraph 会为工作流维护一个全局 state 对象，节点必须把想持久化的字段作为返回值返回，框架才会用它更新全局状态。只修改局部变量而不返回，状态不会变。注意返回值更新 state，与条件路由需要返回节点名是两回事，混用会导致路由错乱。",
+"license": "CC BY-SA 4.0",
+"originalText": "This ended up being my lack of understanding of how langgraph works and I figure I would explain things to help anybody else out who gets stuck. Langgraph is literally creating a memory object for you called state. All nodes must return values matching whatever you want to persist from that node into the state object. For example, you might have \"progress_step\" in your state object. To keep the value set in your node, you would then return: The returned JSON, which can include as many values as you have in your state object, is automatically used to update the global state used across all nodes. This should not be confused with conditional routers that require a text output matching the name of any other node in your workflow. I label my nodes with _node and my routing functions with _routing to keep things separate. I hope that helps anybody else that is confused!"
+},
+"76759792": {
+"author": "Vaibhav Ghorpade",
+"text": "先确认所用 SDK 版本已支持函数调用，旧版本没有该能力，需升级到最新 @azure/openai 包。然后在请求的选项里传入函数定义和调用策略，模型返回的调用结果再自行解析执行。取舍是升级 SDK 可能带来接口变更，需同步调整调用代码并回归测试。",
+"license": "CC BY-SA 4.0",
+"originalText": "The updated Azure OpenAI Javascript documentation now incorporates support for functions and function calls. You can find the relevant documentation at the following link, https://learn.microsoft.com/en-us/javascript/api/@azure/openai/getchatcompletionsoptions?view=azure-node-preview It is recommended that you ensure your Azure OpenAI library is updated to the most recent version.( https://www.npmjs.com/package/@azure/openai?activeTab=readme )"
+},
+"77744941": {
+"author": "AI-Guru",
+"text": "这类报错多半是版本不匹配：旧教程依赖老版本 LangChain，工具注册路径和导出方式在新版里已变。要么按教程锁定旧版本并隔离环境，要么升级到新版后改用新的工具加载方式，确认模块实际导出位置再调用，避免混用两套 API。",
+"license": "CC BY-SA 4.0",
+"originalText": "I believe this code as printed in the book \"Generative AI with LangChain\" relies on and older version of langchain. langchain[docarray]==0.0.284 to be exact. I suggest setting up a conda environment for the book as there seemed to be breaking changes. If on the other hand you would want to use the newest LangChain version, this would work:"
+},
+"79767829": {
+"author": "Ahmed OTHMEN",
+"text": "关键在适配层只做了文本映射，没有把模型返回的工具调用结构回传给 LiteLLM，Agent 拿不到调用数组自然不触发工具。需要在包装层显式解析并转发工具调用字段，同时定义好自定义模型如何声明和调用工具，保证请求与响应两侧结构对齐。",
+"license": "CC BY-SA 4.0",
+"originalText": "I ran into the same issue when writing a custom LiteLLM/ADK integration. The problem is that your wrapper only maps plain but doesn’t propagate tool calls back into LiteLLM’s . Without that, the agent never sees the array and therefore never triggers your tool. This is my solution. I have also a corp custom API that exposes many LLMs (gemini, chatgpt...). I managed to make it working with tools. You have to define how to call tools with you custom LLMs. This is my code, you have to change it with your use case."
+},
+"79741705": {
+"author": "Selcuk",
+"text": "说明所用框架只认自己支持列表里的模型类型，不会自动兼容任意 LangChain 聊天模型。应改用该库官方提供的 Gemini 适配类，或自己包一层适配到它期望的基类接口，而不是直接塞入外部模型实例。",
+"license": "CC BY-SA 4.0",
+"originalText": "The Browser Use library comes with its own list of supported models. To use a Google (Gemini) model you should import and use that instead as explained in their documentation :"
+},
+"78017053": {
+"author": "Chelu Mart&#237;n",
+"text": "这是模块拆分导致的：Agent 相关实验性代码被迁到独立包，旧导入路径失效。需要安装新包，并把 PythonREPLTool、create_python_agent 等类改从新模块导入，其余类仍走原路径，按官方迁移说明逐个调整导入即可。",
+"license": "CC BY-SA 4.0",
+"originalText": "It seems in October 2023, some logic related with agents was moved to a module called \"experimental\". You first need to install this new library: and then shift the module from where you import certain classes. PythonREPLTool and create_python_agent needs to be imported from the new langchain_experimental module while other classes remain still. Classes that need to be imported from the new module: Classes that still use the old notation: For more information you can read this thread: https://github.com/langchain-ai/langchain/discussions/11680 Hope that helps"
+},
+"76997109": {
+"author": "LOCKhart",
+"text": "把自定义模型按 LangChain 的 LLM 接口封装后替换 OpenAI 实例即可，关键是提示词要按目标模型格式重写，工具描述和 few-shot 示例也要适配，否则生成的 SQL 结构容易跑偏。",
+"license": "CC BY-SA 4.0",
+"originalText": "Load your llm like mentioned here https://python.langchain.com/docs/integrations/llms/ollama and then use that inplace of openai. You'll most probably have to change the prompts to fit llama2 desired format"
+},
+"76906469": {
+"author": "Yilmaz",
+"text": "不带。它只根据当前输入和工具描述决定调用哪个工具，没有历史上下文，所以工具描述要写得足够区分。需要多轮记忆时应改用对话型 ReAct Agent，把历史消息纳入提示。",
+"license": "CC BY-SA 4.0",
+"originalText": "It does not. that's indicated by which means just look at the current prompt. from here Zero-shot means the agent functions on the current action only — it has no memory. It uses the ReAct framework to decide which tool to use, based solely on the tool’s description. I think when you work with this agent type, you should add to the tool. so that based on the description, llm will infer which tool used. that is the part of \"\"zero-shot-react-description\". example from same link above: When the llm sees the prompt, if it infers that prompt is related to math, it will use the If you want to use memory, you should be using chat-conversational-react-description"
+},
+"77103010": {
+"author": "Cehao Yang",
+"text": "可在检索链前加一个意图判断链，用少量示例让模型输出是否检索，再决定走检索分支还是直接回答。比用检索 Agent 省 token 也更稳，代价是多一次模型调用，判断可能出错。",
+"license": "CC BY-SA 4.0",
+"originalText": "To handle with \"How to decide to retrieve or not when using ConversationalRetrievalChain\", I have a another solution rather than using \"Conversational Retrieval Agent\", which is token-consuming and not robust. A new LLMChain called \"intention_detector\" is defined in my ConversationalRetrievalChain, taking user's question as input. Then it will decide: return true or false. The prompt template of intention_detector behaves like: ) Fewshots examples are given above depending on your demand. Then, another LLMChain can handle with: ]) Therefore, our ConversationalRetrievalChain bahaves much more smart, like: And if you propose some professional issues: And finally, we can end the conversation: Here our ConversationalRetrievalChain can distinguish human's intention, choosing to retrieve the vectorDB or not."
+},
+"78213463": {
+"author": "Yilmaz",
+"text": "用摘要记忆：随对话推进不断把历史压缩成摘要，只把摘要注入提示，而不是逐条回传。长对话下能显著省 token 并保持连贯，但摘要会丢失细节，关键信息需另行保留。",
+"license": "CC BY-SA 4.0",
+"originalText": "from here Conversation Summary Now let's take a look at using a slightly more complex type of memory ConversationSummaryMemory. This type of memory creates a summary of the conversation over time. This can be useful for condensing information from the conversation over time. Conversation summary memory summarizes the conversation as it happens and stores the current summary in memory. This memory can then be used to inject the summary of the conversation so far into a prompt/chain. This memory is most useful for longer conversations, where keeping the past message history in the prompt verbatim would take up too many tokens. In a conversational context where you want to maintain continuity and provide context to OpenAI's model, you need to send some form of conversation history. This history helps the model understand the ongoing dialogue and generate responses that are contextually relevant."
+},
+"77728888": {
+"author": "Yilmaz",
+"text": "流式返回的 function arguments 是分片拼接的，不能边收边解析，要等流结束再整体解析；若末尾缺括号，说明服务端分片边界不可靠，应在解析前做容错补全或改用非流式拿完整参数，代价是失去逐字输出体验。",
+"license": "CC BY-SA 4.0",
+"originalText": "this is the response you are getting: I used https://jsoneditoronline.org/ to auto correct the json and it just adds \"]}\". for some reason openai is not sending correct json response. you have to add it then response works: this is too specific error. if openai updates its response api, it might send the json data correctly. so a better approach would be parsing in"
+},
+"78282380": {
+"author": "Chris Duzan",
+"text": "tools 是数组，每项含 type 和 function，function 内写 name、description 和 parameters 的 JSON Schema；模型靠 description 和 schema 决定是否调用及如何填参，所以描述要具体、必填项要标 required，别把旧版 functions 字段和新版混用。",
+"license": "CC BY-SA 4.0",
+"originalText": "After an hour or two of searching around, experimenting, and cobbling something together, I think I finally created a template that I could reference in the future. Hopefully this saves someone else some time in the future."
+}
+}

@@ -1,0 +1,416 @@
+{
+"9320427": {
+"author": "Jamie Treworgy",
+"text": "推荐用 type 为非脚本类型的 script 标签内联存放，符合 HTML5 对数据块的规范用法，无需转义引号，语义清晰且不易被误执行。相比隐藏元素或自定义属性，它更规范、可读性好。取舍是数据量大时增加解析成本，且需保证内容符合声明格式，避免注入风险。",
+"license": "CC BY-SA 3.0",
+"originalText": "I think your original method is the best. The HTML5 spec even addresses this use: \"When used to include data blocks (as opposed to scripts), the data must be embedded inline, the format of the data must be given using the type attribute, the src attribute must not be specified, and the contents of the script element must conform to the requirements defined for the format used.\" Read here: http://dev.w3.org/html5/spec/Overview.html#the-script-element You've done exactly that. What is not to love? No character encoding as needed with attribute data. You can format it if you want. It's expressive and the intended use is clear. It doesn't feel like a hack (e.g. as using CSS to hide your \"carrier\" element does). It's perfectly valid."
+},
+"1727250": {
+"author": "Zac Thompson",
+"text": "嵌入是把功能与职责拼装起来，而非建立类层级，因此可覆盖多数继承场景。取舍在于语言鼓励组合与委托，避免脆弱基类和深层继承；代价是缺少多态继承的语法糖，需要显式转发方法，未来也可能有人再封装继承层。",
+"license": "CC BY-SA 2.5",
+"originalText": "In a comment, you wondered if the embedding idea was enough to \"replace inheritance completely\". I would say the answer to that question is \"yes\". A few years ago I played very briefly with a Tcl OO system called Snit , which used composition and delegation to the exclusion of inheritance. Snit is still vastly different from Go's approach, but in that one respect they have some common philosophical ground. It's a mechanism for joining together pieces of functionality and responsibility, not a hierarchy for the classes. As others have stated, it's really about what kind of programming practices the language designers want to support. All such choices come with their own pros and cons; I don't think \"best practices\" is a phrase that necessarily applies here. We will probably see someone develop an inheritance layer for Go eventually. (For any readers familiar with Tcl, I felt Snit to be a slightly closer match to the \"feel\" of the language than was. Tcl is all about the delegation, at least to my way of thinking.)"
+},
+"154636": {
+"author": "anjanb",
+"text": "用 JDBC 的嵌入式 URL，指定文件或内存模式，首次连接即创建数据库；通过 DriverManager 获取连接后执行建表与初始化 SQL。内存模式进程退出即丢数据，文件模式需注意路径与多连接并发；生产环境还要考虑锁模式和关闭时刷盘。",
+"license": "CC BY-SA 2.5",
+"originalText": "From the download, I see that the file tutorial.html has this"
+},
+"60492839": {
+"author": "Swier",
+"text": "常用 [CLS] 位置的输出作为整句表示，也可对 token 向量做平均池化，后者在部分文档中效果更好。相似度多用余弦距离，但 BERT 并非为句向量相似度设计，直接使用效果有限；更稳妥的是用 sentence-transformers 等对比学习微调后的模型。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can use the token as a representation for the entire sequence. This token is typically prepended to your sentence during the preprocessing step. This token that is typically used for classification tasks (see figure 2 and paragraph 3.2 in the BERT paper ). It is the very first token of the embedding. Alternatively you can take the average vector of the sequence (like you say over the first(?) axis), which can yield better results according to the huggingface documentation (3rd tip). Note that BERT was not designed for sentence similarity using the cosine distance, though in my experience it does yield decent results."
+},
+"58718612": {
+"author": "gorjan",
+"text": "它本质是一张可学习的查找表：输入是词索引，前向时按索引取出对应行向量，类似数组索引；反向时只对被取到的行计算并累加梯度，更新这些嵌入。权重矩阵就是嵌入本身，没有额外函数；未出现的词不会更新，因此稀疏更新和 padding 处理需要留意。",
+"license": "CC BY-SA 4.0",
+"originalText": "That is a really good question! The embedding layer of PyTorch (same goes for Tensorflow) serves as a lookup table just to retrieve the embeddings for each of the inputs, which are indices. Consider the following case, you have a sentence where each word is tokenized. Therefore, each word in your sentence is represented with a unique integer (index). In case the list of indices (words) is , and you want to encode each of the words with a dimensional vector (embedding), you can do the following: Now, to answer your questions: During the forward pass, the values for each of the tokens in your sentence are going to be obtained in a similar way as the Numpy's indexing works. Because in the backend, this is a differentiable operation, during the backward pass (training), Pytorch is going to compute the gradients for each of the embeddings and readjust them accordingly. The weights are the embeddings themselves. The word embedding matrix is actually a weight matrix that will be learned during training. There is no actual function per se. As we defined above, the sentence is already tokenized (each word is represented with a unique integer), and we can just obtain the embeddings for each "
+},
+"8552560": {
+"author": "Basile Starynkevitch",
+"text": "先查对应版本的参考手册，若缺失就直接读该版本源码和头文件，确认符号是否导出、参数与返回值约定。不要凭其他版本文档推断，版本间 API 有增删；读源码最可靠，但要注意内部接口不保证稳定，升级时需回归验证。",
+"license": "CC BY-SA 3.0",
+"originalText": "Indeed, the function is not mentioned in the lua 5.2 reference manual A is constructed with , and you can use from A faster way to get the answers to such question is to look into the Lua 5.2 source code (which I just did)."
+},
+"76220715": {
+"author": "Rijoanul Hasan Shanto",
+"text": "先确认目标库是否执行过 CREATE EXTENSION vector，再检查 search_path 是否包含该扩展所在 schema。还要核对连接串和环境变量是否真的指向预期数据库，常见坑是连到了未装扩展的默认库。逐层排除配置问题比改代码更快。",
+"license": "CC BY-SA 4.0",
+"originalText": "Update 17th July 2023 As previously I mentioned my issue was somewhere else in my configuration, here is the other reason that may be responsible for the error, The pgvector extension isn't enabled in the database you are using. Make sure you run in each database you are using for storing vectors. The vector schema is not in the search_path . Run to see the available schemas in the search path and to see the list of installed extensions with schemas. Unfortunately, the issue was somewhere else. My and schema were totally okay for the defined database I was supposed to use. But my environment variable which was responsible for which database to use, got messed up and was using the default database instead of my defined database, which didn't have the extension enabled."
+},
+"63461262": {
+"author": "Jindřich",
+"text": "能微调就用最后一层，表示已贴合任务；不能微调则取中间层（约第七八层），此时表示更通用、少受预训练目标干扰。句向量通常取首个特殊 token 的隐状态。没有统一最优解，需在自己的任务上实验对比效果。",
+"license": "CC BY-SA 4.0",
+"originalText": "I don't think there is single authoritative documentation saying what to use and when. You need to experiment and measure what is best for your task. Recent observations about BERT are nicely summarized in this paper: https://arxiv.org/pdf/2002.12327.pdf . I think the rule of thumb is: Use the last layer if you are going to fine-tune the model for your specific task. And finetune whenever you can, several hundred or even dozens of training examples are enough. Use some of the middle layers (7-th or 8-th) if you cannot finetune the model. The intuition behind that is that the layers first develop a more and more abstract and general representation of the input. At some point, the representation starts to be more target to the pre-training task. Bert-as-services uses the last layer by default (but it is configurable). Here, it would be . However, it always returns a list of vectors for all input tokens. The vector corresponding to the first special (so-called ) token is considered to be the sentence embedding. This where the comes from in the snipper you refer to."
+},
+"76184540": {
+"author": "carteakey",
+"text": "直接调用集合的 get 方法并请求返回 ids、embeddings 和 documents，可一次拿到全量数据，避免逐条查询。数据量大时要分批取，防止内存暴涨；同时注意返回结构是字典而非文档对象，需自行组装。",
+"license": "CC BY-SA 4.0",
+"originalText": "Looking at the source code ( https://github.com/hwchase17/langchain/blob/master/langchain/vectorstores/chroma.py ) You can just call below and you will get a json output with the id's, embeddings and docs data."
+},
+"891958": {
+"author": "John Hunter",
+"text": "通过项目属性把文件加入资源，编译时嵌入程序集，运行时用生成的资源访问类按资源名读取流。优点是部署单文件、不怕路径丢失；缺点是增大程序集体积，更新资源需重新编译，大文件更适合放外部。",
+"license": "CC BY-SA 2.5",
+"originalText": "You can do this by adding the file to the Resources through the project properties. Visual studio will then give you a handy class to access your file using the following code Where the resource name is theBinaryFile."
+},
+"26699659": {
+"author": "Has QUIT--Anony-Mousse",
+"text": "零向量与任何向量的余弦值无定义，强行置零或置最大都只是掩盖问题。余弦本质是归一化后的欧氏距离，适合稀疏高维数据且计算快。选距离函数应看结果在业务上是否有意义，而非能否算出来。若零向量代表无意义数据（如纯数字推文），可考虑直接丢弃；否则应换用对零向量有定义的度量。",
+"license": "CC BY-SA 3.0",
+"originalText": "If you have 0 vectors, cosine is the wrong similarity function for your application . Cosine distance is essentially equivalent to squared Euclidean distance on L_2 normalized data. I.e. you normalize every vector to unit length 1, then compute squared Euclidean distance. The other benefit of Cosine is performance - computing it on very sparse, high-dimensional data is faster than Euclidean distance. It benefits from sparsity to the square, not just linear. While you obviously can try to hack the similarity to be 0 when exactly one is zero, and maximal when they are identical, it won't really solve the underlying problems. Don't choose the distance by what you can easily compute. Instead, choose the distance such that the result has a meaning on your data. If the value is undefined, you don't have a meaning... Sometimes, it may work to discard constant-0 data as meaningless data anyway (e.g. analyzing Twitter noise, and seeing a Tweet that is all numbers, no words). Sometimes it doesn't."
+},
+"77217193": {
+"author": "paarandika",
+"text": "继承 LangChain 的 Embeddings 基类，实现 embed_documents 和 embed_query 两个抽象方法，内部调用本地模型推理并返回向量列表。注意批量接口与单条查询接口的区分，保持维度一致。若模型有异步或 GPU 批处理能力，可在方法内做批量化以提升吞吐，同时处理好空输入和异常，保证与框架其他组件兼容。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can create your own class and implement the methods such as . If you strictly adhere to typing you can extend the class ( ) and implement the abstract methods there. You can find the class implementation here . Below is a small working custom embedding class I used with semantic chunking."
+},
+"76265631": {
+"author": "Justin Dehorty",
+"text": "用文档内容的哈希（如 SHA-1）生成确定性 ID，插入前先查该 ID 是否已存在，存在则跳过。这样去重依据是内容本身，不依赖 URL 或元数据，也不用手动比对。代价是内容微小改动就会产生新 ID，且需额外一次查询；也可用 upsert 语义让相同 ID 覆盖写入，兼顾幂等。",
+"license": "CC BY-SA 4.0",
+"originalText": "Filter based solely on the Document's Content Here is an alternative filtering mechanism that uses a nice list comprehension trick that exploits the truthy evaluation associated with the operator in Python: In the first line, a unique UUID is generated for each document by using the function, which creates a UUID using the SHA-1 hash of a namespace identifier and a name string (in this case, the content of the document). The condition in the list comprehension checks whether the ID of the current document exists in the set: If it doesn't exist, this implies the document is unique. It gets added to using , and the document gets included in . If it does exist, the document is a duplicate and gets ignored. The at the end is necessary to always return a truthy value to the condition, because returns (which is falsy) even when an element is successfully added. This approach is more practical than generating IDs using URLs or other document metadata, as it directly prevents the addition of duplicate documents based on content rather than relying on metadata or manual checks."
+},
+"42762849": {
+"author": "Marcin Możejko",
+"text": "它本质是一张可训练的查找表，权重矩阵形状为词表大小乘嵌入维度。前向时按输入索引做矩阵切片取出对应行，等价于独热向量乘权重矩阵，但避免了稀疏乘法，复杂度与词表大小无关。反向传播只更新被索引到的行，因此稀疏输入下训练高效，未出现的词不会获得梯度。",
+"license": "CC BY-SA 3.0",
+"originalText": "As one may easily notice - multiplication of a vector with an matrix could be effectively performed in a constant time as it might be understood as a matrix slicing. And this exactly what an layer does during computations. It simply selects an appropriate index using a backend function. This means that your understanding of an layer is correct."
+},
+"7488921": {
+"author": "IvanP",
+"text": "在 .NET Framework 4 中可按 lib/en、lib/de 的目录结构把各语言资源程序集作为嵌入资源打包进主程序，再挂接 AppDomain.AssemblyResolve 事件，在运行时按当前区域从资源流加载对应程序集。好处是单文件分发、避免资源 DLL 丢失；代价是失去按需加载和独立更新能力，资源变更需重新编译主程序。",
+"license": "CC BY-SA 3.0",
+"originalText": "In .NET Framework 4 you can embed resource library into executable. http://msdn.microsoft.com/en-us/library/system.appdomain.assemblyresolve.aspx Just create same structure ( with localized folders 'lib/en', 'lib/de' ) and embed them."
+},
+"6210045": {
+"author": "Vorg van Geir",
+"text": "通过GroovyShell的编译定制器在编译期介入：预导入允许的类和方法、限制AST节点使用、预先应用中断类AST转换（如超时或条件中断）。这样在脚本运行前就约束能力边界，代价是定制器配置复杂且需随Groovy版本维护，但比运行期沙箱更可靠。",
+"license": "CC BY-SA 3.0",
+"originalText": "An additional possibility is using Groovy 1.8 compilation customizers on the GroovyShell that runs the embedded scripts. You can pre-import classes and methods, restrict use of the Groovy AST, and pre-apply an AST transformation, such as @ThreadInterrupt, @TimedInterrupt, or @ConditionalInterrupt. Details at: http://www.jroller.com/melix/entry/customizing_groovy_compilation_process"
+},
+"25181104": {
+"author": "ffriend",
+"text": "余弦相似度按维度独立求和，适合不同顶点互不干扰的场景；但单维用乘积衡量相似度会误导，比如停留90秒与70秒应相近，与1000秒应远，乘积却无法体现。可保留独立求和结构，替换单维相似度函数为基于差值的度量，更符合时间语义。",
+"license": "CC BY-SA 3.0",
+"originalText": "Let's divide cosine similarity into parts and see how and why it works. Cosine between 2 vectors - and - is defined as: where is an element-wise multiplication. Denominator is here just for normalization, so let's simply call it . With it our functions turns into: which, in its turn, may be rewritten as: Let's get a bit more abstract and replace with function ( here is constant, so we don't put it as function argument). Our cosine function thus becomes: That is, each pair of elements is treated separately , and result is simply sum of all treatments. And this is good for your case, because you don't want different pairs (different vertices) to mess with each other: if user1 visited only vertex2 and user2 - only vertex1, then they have nothing in common, and similarity between them should be zero. What you actually don't like is how similarity between individual pairs - i.e. function - is calculated. With cosine function similarity between individual pairs looks like this: where and represent time users spent on the vertex. And here's the main question: does multiplication represent similarity between individual pairs well ? I don't think so. User who spent 90 seconds on some vertex"
+},
+"43288147": {
+"author": "Maxim",
+"text": "用分区器沿第0轴把大张量切成多个分片，程序其余部分仍按普通张量访问；再配合参数服务器复制，把变量分布到多个参数服务器进程上，由分片函数统一管理。好处是突破单机内存限制，代价是引入网络通信和参数服务器运维复杂度。",
+"license": "CC BY-SA 3.0",
+"originalText": "The recommended way is to use a partitioner to shard this large tensor across several parts: This will split the tensor into 3 shards along 0 axis, but the rest of the program will see it as an ordinary tensor. The biggest benefit is to use a partitioner along with parameter server replication , like this: The key function here is . It allows you to run 3 different processes, called parameter servers , that store all of model variables. The large tensor will be split across these servers like on this picture."
+},
+"37558899": {
+"author": "Olivier Moindrot",
+"text": "先对嵌入矩阵和查询批次分别做L2归一化，归一化后的嵌入可缓存复用；再计算批次与全部词向量的点积矩阵，等价于余弦相似度；最后对每行取argmax得到最近词。全量点积是O(词数×批大小)，词表很大时内存和算力开销高，可换近似最近邻索引。",
+"license": "CC BY-SA 3.0",
+"originalText": "The cosine similarity formula is: The inputs you have are: : the embedding matrix, of shape : a batch of embeddings, to which you want to find the closest words, of shape To compute the cosine similarity, you can first L2 normalize both inputs: (you may want to store the normed embedding , as you are going to reuse it a lot) Then you have to compute the dot products of all words ( in total) vs. all arrays from the batch ( in total): You can finally compute the argmax for each element of the batch:"
+},
+"39351215": {
+"author": "aberger",
+"text": "token 是语料中所有词出现次数的总和，按任务切分口径不同；vocab 是去重后的唯一词数量。因为每个唯一词至少出现一次，所以 vocab 不会超过 token。词表越大嵌入矩阵和输出层越占内存，需在覆盖率与规模间取舍。",
+"license": "CC BY-SA 4.0",
+"originalText": "In NLP tokens refers to the total number of \"words\" in your corpus. I put words in quotes because the definition varies by task. The vocab is the number of unique \"words\". It should be the case that vocab <= tokens."
+},
+"56816817": {
+"author": "Krauss",
+"text": "余弦要算模长、平方和开方，属较重运算。数据库数学函数走 C 库本身不慢，但会占用服务端 CPU，高并发时影响扩展性。用户少的研究场景可用存储过程；生产库建议放到中间层或客户端算，再回写结果，代价是网络传输和一致性维护。",
+"license": "CC BY-SA 4.0",
+"originalText": "About your table First of all, I believe you should change your data type to plain array. So Will result in the following data Maybe not the answer you expected but consider this As you may know already, calculating the cosine between the vectors involves calculating the magnitudes. I don't think the problem is the algorithm but the implementation; it requires calculating squares and square roots that is expensive for a RDBMS. Now, talking about efficiency; the server process does not take the load when calling mathematical functions. In PostgreSQL, the mathematical functions ( look here ) run from the C library so they are pretty efficient. However, in the end, the host has to assign some resources to make these calculations. I would indeed think carefully before implementing these rather costly operations inside the server. But there is not a right answer; it depends on how you are using the database. For example if it is a production database with thousands of concurrent users, I would move this kind of calculation elsewhere (a middle layer or a user application.) But if there are few users and your database is for a small research operation, then it is fine to implement it as a"
+},
+"13661383": {
+"author": "Fred Foo",
+"text": "余弦相似度与归一化后的欧氏距离单调对应，先做 L2 归一化，问题就转成最近点对/最近邻。可用分治在 O(n log n) 内求最近点对，或建 KD 树、球树做近邻检索。高维下树结构退化，近似算法如 LSH、HNSW 更实用，用少量精度换速度。",
+"license": "CC BY-SA 3.0",
+"originalText": "Cosine similarity is related to Euclidean distance by for unit vectors and . That means cosine similarity is greatest when Euclidean distance is smallest after normalizing by the L2 norm, and the problem reduces to the closest pair of points problem , which can be solved in O(n lg n) time."
+},
+"30142345": {
+"author": "FragLegs",
+"text": "余弦只看夹角不看模长。求和后向量方向是各词向量叠加的方向；取平均等于再除以词数，只缩短模长、不改变方向，所以两者余弦结果一致。但平均会让长短语的向量模长变小，若后续用点积或欧氏距离排序，结果就会不同，需按度量方式选择。",
+"license": "CC BY-SA 3.0",
+"originalText": "Cosine measures the angle between two vectors and does not take the length of either vector into account. When you divide by the length of the phrase, you are just shortening the vector, not changing its angular position. So your results look correct to me."
+},
+"76482987": {
+"author": "Jordy",
+"text": "Chroma 默认只返回 id、文档和元数据，嵌入向量出于性能考虑被排除。调用 get 或 query 时需显式传 include 参数，指定要 embeddings、documents、metadatas 还是 distances。这样避免大向量无谓传输，代价是取向量时要多写参数，否则拿到 None。",
+"license": "CC BY-SA 4.0",
+"originalText": "According to the documentation https://docs.trychroma.com/usage-guide embeddings are excluded by default for performance: When using get or query you can use the include parameter to specify which data you want returned - any of embeddings, documents, metadatas, and for query, distances. By default, Chroma will return the documents, metadatas and in the case of query, the distances of the results. embeddings are excluded by default for performance and the ids are always returned. You can include the embeddings when using as followed:"
+},
+"27733854": {
+"author": "VonC",
+"text": "嵌值会随外层结构体一起复制，适合固定组合；嵌指针可延迟初始化、共享同一实例，并能在运行时动态替换被扩展对象，便于实现享元等模式。代价是多一层间接访问，且需自行保证指针非空，否则调用嵌入方法会 panic。",
+"license": "CC BY-SA 3.0",
+"originalText": "You can use one or the other: for struct type , the spec mentions: A field declared with a type but no explicit field name is an anonymous field, also called an embedded field or an embedding of the type in the struct. An embedded type must be specified as a type name or as a pointer to a non-interface type name , and itself may not be a pointer type. Since is not an interface, you can use the type or a pointer to the type for the anonymous field . The article \" Embedding in Go \" fro Eric Urban ( ) calls embedding a pointer \" embed by-pointer \": The first advantage to this is that you can rely on functions that use the idiom returning a struct by-pointer to do initialization. The second advantage is that you can embed all the functionality of a type without needing to know when it is instantiated . The embedded pointer to a is no different than any other pointer in Go, so it can be assigned multiple times. By doing this you can change what instance you are extending dynamically at run time. For instance, with: The type embeds a by-pointer. A single instance of can act as the embedded instance of many instances: This shares the same instance to two different renderers. Each renderer"
+},
+"564480": {
+"author": "Dave Van den Eynde",
+"text": "优先选用精简配置的运行时，按需裁剪类库与特性，去掉用不到的程序集和调试符号，并评估是否用更小的 profile。取舍在于裁剪越多，兼容性和动态加载能力越弱，需要针对实际脚本负载做验证，避免运行期缺类型。",
+"license": "CC BY-SA 2.5",
+"originalText": "You should probably also take a look at Mono's Small Footprint page that describes how you can embed a smaller runtime. Heck, they do it themselves with Moonlight . I hope that helps."
+},
+"4635655": {
+"author": "Dino Viehland",
+"text": "多半是宿主没把标准库和 site 模块导入引擎，内置 help 因此退化为简化版。补上标准库并导入 site 后可获得完整帮助。另外需用 C# 文档注释并生成同目录 XML，运行时才能读到成员说明；事件属性缺失也可能是引擎自身缺陷。",
+"license": "CC BY-SA 2.5",
+"originalText": "My guess is that in your app you're not importing the standard library. IronPython includes a built-in help function and the standard library includes a help function which gets installed by site.py. If you make sure the standard library is available when you host and then import site.py when you create the engine then you should get the standard library help. That being said it's probably a bug or missing feature that the built-in help isn't documenting events and properties. Regarding the documentation - yes, you just need to use C#'s doc comments and build with the /doc:MyAssemblyName.xml option. If the XML file is in the same directory as the assembly IronPython will read the doc strings and provide them for doc attributes which help() then reads."
+},
+"51290969": {
+"author": "Dmitriy Selivanov",
+"text": "余弦相似度本质是归一化后的点积，先做 L2 归一化可让后续只算点积，省去重复计算。若矩阵行已是单位向量，可跳过归一化步骤以节省算力，但需确保输入确实满足前提，否则结果会偏差。是否保留该开关取决于调用方对输入规范的控制程度。",
+"license": "CC BY-SA 4.0",
+"originalText": "handles everything automatically - it will make rows have unit L2 norm and then call dot product to calculate cosine similarity. But if matrix already has rows with unit L2 norm then user can specify and will skip first normalization step (saves some computation). I understand confusion - probably I need to remove option (it doesn't take much time to normalize matrix)."
+},
+"73593712": {
+"author": "Juan Alonso",
+"text": "CLIP 文本输出是逐 token 的序列向量，池化只取一个汇总表示，会丢失词级细节；把整个序列展平后算余弦，相当于保留更多上下文信息，实践中区分度更好。代价是维度更高、计算更贵，且仍可能出现语义上反直觉的相似结果，需要结合任务验证。",
+"license": "CC BY-SA 4.0",
+"originalText": "If you use the text embeddings from the output of ([number of prompts, 77, 512]), flatten them ([number of prompts, 39424]) and the apply cosine similarity, you'll get improved results. This code lets you test both solutions ([1,512] and [77,512]). I'm running it on Google Colab. You'll get the same values for the [1,512] embedding But the results have improved with the [1,77,512] embedding, and now the dog is closer to the labrador than to the house. Still, you'll get funny results such as the cat being more similar to a house than to a poodle."
+},
+"76379440": {
+"author": "celling",
+"text": "调用 get 时显式要求返回 embeddings，否则默认只回文档和元数据。取舍在于全量取向量会占内存、拖慢响应，通常按 id 或条件过滤后再取，或只对需要比对的子集开启。",
+"license": "CC BY-SA 4.0",
+"originalText": "You just need to specify that you want the embeddings as well when using .get"
+},
+"67896966": {
+"author": "coderina",
+"text": "它把权重矩阵当查找表，输入整数索引直接取对应行向量，不做矩阵乘加激活。权重初始随机，训练时靠反向传播更新，逐渐学出语义结构。本质是查表而非运算，省算力但只适合离散索引输入。",
+"license": "CC BY-SA 4.0",
+"originalText": "Structure wise, both layer and layer are hidden layers with neurons in it. The difference is in the way they operate on the given inputs and weight matrix. A layer performs operations on the weight matrix given to it by multiplying inputs to it ,adding biases to it and applying activation function to it. Whereas layer uses the weight matrix as a look-up dictionary. The Embedding layer is best understood as a dictionary that maps integer indices (which stand for specific words) to dense vectors. It takes integers as input, it looks up these integers in an internal dictionary, and it returns the associated vectors. It’s effectively a dictionary lookup. Here 1000 means the number of words in the dictionary and 64 means the dimensions of those words. Intuitively, embedding layer just like any other layer will try to find vector (real numbers) of 64 dimensions for any word. This vector will represent the semantic meaning of that particular word. It will learn this vector while training using backpropagation just like any other layer. When you instantiate an Embedding layer, its weights (its internal dictionary of token vectors) are initially random, just as with any other layer. During "
+},
+"76553746": {
+"author": "zhouhsc_cn",
+"text": "用 Hibernate 自定义类型把 vector 列转成 List<Double>，实体字段声明为该类型即可走 JpaRepository 存取。近邻查询原生 SQL 更灵活。取舍是自定义类型多一层转换开销，但保留了 ORM 的便利。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can use vladmihalcea Hibernate types to convert a vector type to List<Double>, so it is possible to save or query with JpaRepository. Add a dependency to the pom.xml file: Create the Item class: Create a JpaRepository interface that supports save and find. You can write custom findNearestNeighbors methods with native SQL Test create, query and findNearestNeighbors:"
+},
+"77555312": {
+"author": "Yilmaz",
+"text": "每次运行都重复插入相同文档导致冗余。可注释掉重复写入，或用 EmbeddingsRedundantFilter 按向量相似度去重。取舍是过滤增加计算，但比事后清理更省事；根本做法是写入前按 id 幂等。",
+"license": "CC BY-SA 4.0",
+"originalText": "the issue is here: everytime you execute the file, you are inserting the same documents into the database. you could comment out that part of code if you are inserting from same file. or you could detect the similar vectors using EmbeddingsRedundantFilter Filter that drops redundant documents by comparing their embeddings."
+},
+"46724680": {
+"author": "alvas",
+"text": "词嵌入把离散词映射到低维连续向量空间，使语义相近的词在空间中距离更近，便于模型计算相似度。向量空间是带线性运算的数学结构，强调方向和距离；数组只是按索引存储元素的容器，没有内积和距离语义。用向量表示是为了让语义关系可计算，而非单纯存储。",
+"license": "CC BY-SA 4.0",
+"originalText": "What are embeddings? Word embedding is the collective name for a set of language modeling and feature learning techniques in natural language processing (NLP) where words or phrases from the vocabulary are mapped to vectors of real numbers . Conceptually it involves a mathematical embedding from a space with one dimension per word to a continuous vector space with much lower dimension. (Source: https://en.wikipedia.org/wiki/Word_embedding ) What is Word2Vec? Word2vec is a group of related models that are used to produce word embeddings. These models are shallow, two-layer neural networks that are trained to reconstruct linguistic contexts of words . Word2vec takes as its input a large corpus of text and produces a vector space, typically of several hundred dimensions, with each unique word in the corpus being assigned a corresponding vector in the space . Word vectors are positioned in the vector space such that words that share common contexts in the corpus are located in close proximity to one another in the space . (Source: https://en.wikipedia.org/wiki/Word2vec ) What's an array? In computer science, an array data structure, or simply an array, is a data structure consisting of"
+},
+"73113261": {
+"author": "Shai",
+"text": "自注意力对 token 顺序是置换等变的，不加位置信息则词序不同但表示相同。位置嵌入给每个位置一个可学习向量，与词嵌入相加，打破这种对称性。由于多层堆叠会融合位置与语义信息，只需在输入处加一次即可，后续层无需重复注入。",
+"license": "CC BY-SA 4.0",
+"originalText": "What is the purpose of positional embeddings? In transformers (BERT included) the only interaction between the different tokens is done via self-attention layers. If you look closely at the mathematical operation implemented by these layers you will notice that these layers are permutation equivariant : That is, the representation of \"I do like coding\" and \"Do I like coding\" is the same, because the words (=tokens) are the same in both sentences, only their order is different. As you can see, this \"permutation equivariance\" is not a desired property in many cases. To break this symmetry/equivariance one can simply \"code\" the actual position of each word/token in the sentence. For example: \"I_1 do_2 like_3 coding_4\" is no longer identical to \"Do_1 I_2 like_3 coding_4\" This is the purpose of positional encoding/embeddings -- to make self-attention layers sensitive to the order of the tokens. Now to your questions: learnable position encoding is indeed implemented with a simple single . The position encoding is just a \"code\" added to each token marking its position in the sequence. Therefore, all it requires is a tensor of the same size as the input sequence with different values per "
+},
+"76051807": {
+"author": "cronoik",
+"text": "这类模型训练目标是预测下一个词，并非生成语义句向量，直接取末层或平均未必有意义。因其为从左到右注意力，句尾token已融合前文上下文，权重应更高，可用加权平均池化让尾部贡献更大；但使用前仍需验证嵌入在相似度任务上是否有效。",
+"license": "CC BY-SA 4.0",
+"originalText": "Warning: As mentioned before in the comments, you need to check if the produced sentence embeddings are meaningful, this is required because the model you are using wasn't trained to produce meaningful sentence embeddings (check this StackOverflow answer for further information). Putting that aside, the following code shows you a way to retrieve sentence embeddings from databricks/dolly-v2-3b . It uses a weighted-mean-pooling approach because your model is a decoder with left-to-right attention. The idea behind this approach is that the tokens at the end of the sentence should contribute more than the tokens at the beginning of the sentence because their weights are contextualized with the previous tokens, while the tokens at the beginning have far less context representation. Output:"
+},
+"4744184": {
+"author": "Shekhar_Pro",
+"text": "用 WebBrowser 控件，调用 Navigate 方法传入 URL 即可加载页面。它封装了浏览器内核，适合简单嵌入场景。但内核较旧、对现代前端支持有限，复杂页面或安全要求高时应考虑 WebView2 等替代方案，权衡兼容性与维护成本。",
+"license": "CC BY-SA 2.5",
+"originalText": "You can simply do this in a WebBrowser control. And use Navigate(string url) method to browse to a website. have a look Here for Details http://msdn.microsoft.com/en-us/library/3s8ys666.aspx and here is the details for the WebBrowser Class http://msdn.microsoft.com/en-us/library/system.windows.forms.webbrowser.aspx"
+},
+"919275": {
+"author": "Marco van de Voort",
+"text": "核心是拿到不依赖 cygwin、可正常导出的 libmono DLL 并编写头文件做跨语言调用。难点在库初始化顺序、FPU 异常掩码和异常处理语义不一致，mingw 的 libc 也需正确初始化。可参考其他编译器的接口方式，但整体不是轻松任务，需预留调试成本。",
+"license": "CC BY-SA 2.5",
+"originalText": "Mono seems to be buildable with mingw, allthough most references I found crosscompiled from Linux, e.g. http://www.mono-project.com/Cross-compiling_Mono_for_Windows I'd say your first priority is searching for a libmono dll that doesn't use cygwin (trust me) is known to work, also outside mingw (avoid possible mingw specific C++ mangling if C++ is used) Preferably comes with a readable header. If you find or build it as DLL (to satisfy mghie's correct remark), write a header (like Stijn suggests) it could work. It won't be trivial though, VMs are not exactly trivial beasts, and expect problems in the usual cross-language problem domains: library initialization (order), FPU exception mask and exception handling in general. Partially that is also why I said \"know to work outside of mingw\", studying how it is interfaced in other compilers might give pointers how to properly tackle this. Note that the mono tutorial has a mono lib initializer, but that doesn't mean that all the libs that mono uses are properly initialized. Specially mingw's libc might need initialization, since they are normally initialized via ctors. My (very initial) mingw glue code is here: http://svn.freepascal.org/"
+},
+"52916699": {
+"author": "Warren Weckesser",
+"text": "先构造与目标向量正交的随机分量，再按相似度决定目标方向上的投影系数，两者合成后归一化。这样结果与给定向量的夹角余弦恰好等于指定值，且随机性只体现在正交分量上。需注意相似度为 ±1 时解退化，随机向量唯一。",
+"license": "CC BY-SA 4.0",
+"originalText": "Given the vector and cosine similarity (a scalar between -1 and 1), compute as in the function : For example, Verify the cosine similarity: The return value always has magnitude 1, so in the above example, there are only two possible random vectors, [1, 0] and [-0.28, -0.96]. Another example, this one in 3-d:"
+},
+"18946966": {
+"author": "Ferdinand.kraft",
+"text": "核心是把查询向量与矩阵整体做一次矩阵乘法得到相似度分数，再排序取前 K，避免循环逐行算。代价是内存占用随矩阵规模增长，需分块或稀疏表示控制。注意返回行号类型要与下游索引匹配，整数和浮点混用可能导致取错行。",
+"license": "CC BY-SA 3.0",
+"originalText": "No need to compute the similarity for every row. You can use this instead: Test data (I've reduced your matrix) Result: Using your full 5000 x 200 matrix, runs in 7.8 sec. Also note: You can't use because my function returns integers instead of doubles for row IDs."
+},
+"5646194": {
+"author": "Marc",
+"text": "Mono虚拟可执行文件与宿主共享同一地址空间，单进程内多域并行受运行时限制。更稳妥的是每个域放到独立进程，由宿主fork出多个进程各自管理一个Mono域，再自行实现进程间通信以及清理和关闭协调，代价是通信与生命周期管理复杂度上升。",
+"license": "CC BY-SA 3.0",
+"originalText": "Yes this can be done. Given that the Mono virtual executable runs alongside your C application when it's embedded (and shares the same address space), The best approach would be to launch each domain in a separate process. The easiest way to do this would be to have your code fork multiple processes and each process would manage a separate Mono domain instance. You'd have to write some code to coordinate interprocess communications, particularly application clean-up and shutdown."
+},
+"70057975": {
+"author": "Chrispresso",
+"text": "BERT 首层接近静态词嵌入，语义区分弱，通常取最后一层隐状态。分词器可能把词拆成子词，需用 word_ids 把子词映射回原词再聚合，否则相似度会算错。多词短语可先合并或对子词向量取平均，取舍在于合并更准但预处理更重。",
+"license": "CC BY-SA 4.0",
+"originalText": "Okay let's do this. First you need to understand that BERT has 13 layers. The first layer is basically just the embedding layer that BERT gets passed during the initial training. You can use it but probably don't want to since that's essentially a static embedding and you're after a dynamic embedding. For simplicity I'm going to only use the last hidden layer of BERT. Here you're using two words: \"New\" and \"York\". You could treat this as one during preprocessing and combine it into \"New-York\" or something if you really wanted. In this case I'm going to treat it as two separate words and average the embedding that BERT produces. This can be described in a few steps: Tokenize the inputs Determine where the tokenizer has word_ids for New and York (suuuuper important) Pass through BERT Average Cosine similarity First, what you need to import: Now we can create our tokenizer and our model: Make sure to use the model in evaluation mode unless you're trying to fine tune! Next we need to tokenize (step 1): Step 2. Need to determine where the index of the words match The above code checks where the word_ids() produced by the tokenizer overlap the word indices from the original sentence. Thi"
+},
+"61588381": {
+"author": "Christine_NLP",
+"text": "关键是把句子列表整体批量送入模型，而不是逐条循环调用，让底层做向量化批处理，吞吐提升明显。代价是显存占用随批量增大，需要按显存调 batch size 并做长度排序减少填充。批量过大反而可能因内存交换变慢。",
+"license": "CC BY-SA 4.0",
+"originalText": "I found a ridiculous speedup using this package by feeding in the utterances as a list instead of looping over the list. I assume there is some nice internal vectorisation going on. The full code would be as follows:"
+},
+"69517460": {
+"author": "igrinis",
+"text": "BERT计算开销大，可换fast版本提升吞吐，但关键问题是简单平均词向量并不能得到好的句向量。应改用专门为句子相似度训练的句嵌入模型，或至少先验证嵌入质量；若追求效率，可选轻量句向量模型替代逐词平均方案。",
+"license": "CC BY-SA 4.0",
+"originalText": "About your original question: there is not much you can do. BERT is pretty computationally demanding algorithm. Your best shot is to use instead of the regular . The \"fast\" version is much more efficient and you will see the difference for large amounts of text. Saying that, I have to warn you that averaging BERT word embeddings does not create good embeddings for the sentence. See this post. From your questions I assume you want to do some kind of semantic similarity search. Try using one of those open-sourced models ."
+},
+"77836174": {
+"author": "Pranjal Doshi",
+"text": "LangChain 目前不原生支持进度条，可把文档拆成独立批次逐批入库，在调用方累计已完成数量来显示进度。代价是批次划分增加调用开销，小文档差异不大，超大文档可能引入额外延迟，需权衡进度可见性与吞吐。",
+"license": "CC BY-SA 4.0",
+"originalText": "Langchain does not natively support any progress bar for this at the moment with release of 1.0.0 I also had similar case, so instead of sending all the documents, I send independent document for ingestion and tracked progress at my end. This was helpful for me. You can do the ingestion in the following way From what I checked from langchain code https://github.com/langchain-ai/langchain/blob/master/libs/core/langchain_core/retrievers.py#L31 they are making call to as well, so no major operation is being performed here other than parsing. I had simple documents, and I didn't observe much difference. Probably others who has tried on huge documents can add if it adds latency in their usecase. Below is your updated code"
+},
+"70624600": {
+"author": "bottledmind",
+"text": "FAISS 索引本身不保存原始向量，只存索引结构。要按 id 取回向量，需在入库时另建 id 到向量的映射（如字典或数组），查询时先用索引做相似度检索拿到 id，再回映射表取向量。若用 IndexIDMap 可让索引携带自定义 id，但向量本体仍要自己存，取舍是额外内存换可追溯性。",
+"license": "CC BY-SA 4.0",
+"originalText": "This is the only way I found manually. Output: You can get any vector with a loop Output:"
+},
+"1744541": {
+"author": "grapefrukt",
+"text": "先核对嵌入字体的绑定方式：动态文本必须引用已嵌入的字体类，而不是系统字体名，且要确认字体覆盖了实际显示的字符集。常见错误是赋值行写错目标或字体类未正确关联，修正该行后字段即可正常渲染。",
+"license": "CC BY-SA 2.5",
+"originalText": "I wrote a long talkative entry on possible reasons as why this would not work. But as I re-read you code I think i spotted the error. Change the row: To: That should do it!"
+},
+"39207587": {
+"author": "rvinas",
+"text": "它靠 Segmentation 合并嵌入，要求 indices 从 0 开始且逐行递增 1，不能放布尔值，只放要取的行号。合并方式有 sum、mean、sqrtn，分别对应加权和、加权和除以总权重、加权和除以权重平方和开方，选哪种取决于是否要按词频归一。",
+"license": "CC BY-SA 3.0",
+"originalText": "uses Segmentation to combine embeddings, which requires indices from SparseTensor to start at 0 and to be increasing by 1. That's why you get this error. Instead of boolean values, your sparse tensor needs to hold only the indices of every row that you want to retrieve from embeddings. Here's your tweaked code: In addition, you can use indices from to combine word embeddings using one of the allowed combiners: \"sum\" computes the weighted sum of the embedding results for each row. \"mean\" is the weighted sum divided by the total weight. \"sqrtn\" is the weighted sum divided by the square root of the sum of the squares of the weights. For example:"
+},
+"49477097": {
+"author": "Luk&#225;š Richtarik",
+"text": "嵌入层只放在编码器和解码器输入端，训练时用完整模型一次前向算损失；推理时拆成编码器模型和解码器模型，编码器输出状态喂给解码器逐步生成。拆分是为了训练并行、推理自回归，代价是两套模型要共享权重。",
+"license": "CC BY-SA 4.0",
+"originalText": "I finally done it. Here is the code: \"model\" is training model encoder_model and decoder_model are inference models"
+},
+"2664381": {
+"author": "Frank Krueger",
+"text": "不改库，用代理对象包一层：Python 端照常给字段赋值，C# 端在需要喂给 OpenGL 或 XNA 时再读取代理取值。必要时加隐式转换让调用更顺手。取舍是多了层间接，但避免侵入第三方库，升级时不易冲突。",
+"license": "CC BY-SA 2.5",
+"originalText": "There's no need to modify the library, just use a proxy. Now the Python code can set fields as normal and your code can call when it needs to feed the data to OpenGL or XNA or whatever you're using. You can even use implicit coercion if calling seems like too much work:"
+},
+"4529755": {
+"author": "darioo",
+"text": "普通浏览器和移动端基本跑不了 C++，除非用 Chrome 的 Native Client 这类特定方案。建议回到 JavaScript 加 HTML5 的标准路线；ActiveX 只适合全员 IE6 的内网，即便如此也不推荐，兼容性和安全代价太大。",
+"license": "CC BY-SA 2.5",
+"originalText": "Unless you're using Chrome + Native client , you can forget about it... There are many, many average browsers on the market out today, including mobile browsers which can't execute C++ code for variety of reasons. So, I'd recommend staying with the usual suspects: Javascript and HTML 5 if you want to be standards compliant. I strongly discourage using ActiveX, unless you're developing for a company intranet and all browsers in the company are IE 6. I hope you aren't in that scenario. Even then, I'd suggest staying away from ActiveX."
+},
+"12981388": {
+"author": "Jordan",
+"text": "先怀疑工具链版本。该问题在 Flash Professional 11.5.0 存在，升级到 11.5.1 后运行时共享字体可用。做法是把共享字体指向一个无效 URL，字体就不会编进子 SWF，而是从父应用域取。取舍是依赖父域加载顺序，部署时要注意。",
+"license": "CC BY-SA 3.0",
+"originalText": "Turns out this is an bug with my version of Flash Professional. I did an update and runtime shared fonts are now possible. I will probably point the shared font at a bad url for the fonts then the fonts will come from the parent application domain because they aren't compiled into the child swfs. I'm using Flash Professional CS5.5 11.5.1 now. I was using CS5.5 11.5.0. http://forums.adobe.com/message/3926344 Thanks Adobe for wasting my time."
+},
+"78677557": {
+"author": "Robert",
+"text": "Semantic Kernel 的嵌入生成是接口抽象，可注册本地实现替代 OpenAI 调用。做法是引入提供本地嵌入的扩展包，在 Kernel 构建时注册本地文本嵌入生成服务，聊天补全仍可复用 OpenAI 兼容方法指向本地端点。取舍是本地模型免网络、数据不出域，但需自行管理模型加载与显存，效果通常弱于云端大模型。",
+"license": "CC BY-SA 4.0",
+"originalText": "I found a solution to this problem thanks to Bruno Capuano's blog post about building a local RAG scenario using Phi-3 and SemanticKernel . The code up to the line now looks like this: So although we're not using OpenAI we can still use the AddOpenAIChatCompletion method. The AddLocalTextEmbeddingGeneration() method is from the SmartComponents.LocalEmbeddings.SemanticKernel Nuget package I wrote a small console program with most of the examples from the blog posts. You can find it on github"
+},
+"77844073": {
+"author": "hollow_coder",
+"text": "常见原因是加载时没指定 collection 名称，文档写入了默认集合，而后续查询或写入用的是另一个集合，导致看起来元数据丢失。应在 from_documents 时显式传入 collection_name 并保持读写一致。取舍是显式命名便于多集合隔离，但需自行保证各处名称统一，否则会出现数据写入与读取错位。",
+"license": "CC BY-SA 4.0",
+"originalText": "Found the answer myself. I haven't mentioned the collection name while loading. Instead of doing this, Do this In my case, the collection name is 'test' ."
+},
+"61569900": {
+"author": "Vivek Subramanian",
+"text": "不能。第一层输出已叠加位置和 token type 嵌入，不是纯查表。纯查表需直接取嵌入层权重按 token id 索引，不跑完整前向；若要叠加位置和类型嵌入，可单独调用嵌入层方法传入输入，再手动相加，避免整网计算。",
+"license": "CC BY-SA 4.0",
+"originalText": "It is in fact incorrect to treat the first output as the result of an embedding lookup. The raw embedding lookup is given by: while gives the embedding lookup plus positional embeddings and token type embeddings. The above code does not require a full pass through BERT, and the result can be processed prior to feeding into the remaining layers of BERT. EDIT : To get the result of addition positional and token type embeddings to an arbitrary , one can use: Here, the method for the object accepts a list which is fed into the method. The first value is , the second , the third , and the fourth . (See here for more details.) If you have multiple sentences in one input, you may need to set ."
+},
+"53124809": {
+"author": "MBT",
+"text": "会。nn.Embedding 的权重是参与梯度的参数，反向传播时随网络一起更新，除非显式冻结。训练后可直接访问其 weight 张量取出整个嵌入矩阵，或按索引取单条向量，也可保存该张量供后续加载。",
+"license": "CC BY-SA 4.0",
+"originalText": "returns all the of your , including the . So all these of your are handed over to the (line below) and will be trained later when calling - so yes your are trained along with all other of the network. (you can also freeze certain layers by setting i.e. , but this is not the case here). You can see that your embedding weights are also of type by doing so: This will output the type of the weights, which is : I'm not entirely sure what mean by retrieve . Do you mean getting a single vector, or do you want just the whole matrix to save it, or do something else? Output: I hope this answers your question, you can also take a look at the documentation, there you can find some useful examples as well. https://pytorch.org/docs/stable/nn.html#torch.nn.Embedding"
+},
+"38811253": {
+"author": "icza",
+"text": "预声明类型没有方法和字段，嵌入后不会提升任何方法或字段，相比普通命名字段没有便利。反而因类型名小写，嵌入字段隐式不导出，只能在本包访问；用命名字段可自行选择大小写控制导出，更灵活。",
+"license": "CC BY-SA 3.0",
+"originalText": "The type is a predeclared type , it has no methods. To verify: You can refer to all embedded fields by using the unqualified type name as the field name ( Spec: Struct types ), predeclared types are no exception. See this example: Output (try it on the Go Playground ): Primary gain of using embedding is: methods of the embedded type get promoted, so it's easier to implement interfaces (you don't need to provide methods that get promoted) you can \"override\" methods of the embedded type (on the embedder type): provide your own implementation which will be called when a value of your embedder type is used and fields of the embedded type get promoted, so code is shorter to refer to promoted fields (field name is left out). By embedding predeclared types such as , you don't get any advantage over using just a regular field ( named , not embedded field), as the type doesn't have any methods or fields. Going forward, besides not having any advantage, you even have a disadvantage. Since predeclared type names start with lowercased letters, embedding them implicitly makes them unexported , so you can only refer to them in the declaring package of the embedder type. If you make them regular,"
+},
+"44586333": {
+"author": "danche",
+"text": "字符级目标是 one-hot，输出应经 softmax 得到各类概率，损失用交叉熵而非普通回归损失，这样能拉高正确字符概率、压低其余字符。若输出不加激活，数值无界，与 one-hot 目标不匹配，训练难收敛。取舍是 softmax 加交叉熵更贴合分类目标，但类别多时计算量上升。",
+"license": "CC BY-SA 3.0",
+"originalText": "In my knowledge, the structure is basic and may work to some degree. I have some suggestions In the layer, you should add an activation function which is wide employed in . And now in your structure, the output is non-limited and it's not intuitive as your target is just one-hot. With function, you could change the loss to which increase the probability of correct class and decrease the others. It's more appropriate. you can take a try. For more useful model, you could try following structure which is given in Pytorch tutorial . Thanks."
+},
+"6553975": {
+"author": "aksommerville",
+"text": "嵌入 Python 需要链接 Python 运行时库，否则解释器初始化等符号找不到。类 Unix 系统在链接命令末尾加 -lpython 并指定库路径；macOS 上通常用 -framework Python 链接框架。取舍在于动态链接依赖目标机器装有对应版本，静态链接体积大但部署独立，还要保证头文件与库版本一致。",
+"license": "CC BY-SA 3.0",
+"originalText": "You need to link against libpython. UNIX programmers do this with \"-lpython\" in the link command (ie at the end of that \"g++\" command). On a Mac, I think it would be \"-framework Python\"."
+},
+"26239470": {
+"author": "sampathsris",
+"text": "关键在响应头的 X-Frame-Options：设为 DENY 或 SAMEORIGIN 会阻止被 iframe 嵌入，需去掉或改为允许指定来源，并可用 Referer 校验只放行授权站点。同源策略只在双方互访 DOM 时才有影响，CORS 则针对脚本发起的跨域请求。取舍是放开嵌入方便集成，但会带来点击劫持风险，需配合来源白名单。",
+"license": "CC BY-SA 3.0",
+"originalText": "Response Header If you are embedding your site to somebody else's site, you must be careful about the response header . Make sure your site does not send as the value for . If you do, it will cause problems for iframes and embedded objects . You can do two things: You absolutely do not send the header: Any site will be able to display your site in an iframe or as an embedded object. This can cause security problems like clickjacking . See this article for more info and defense on clickjacking. You can make sure only the site you authorize will be able to embed your site: This is done by sending value for header. You can sniff the HTTP-referer to identify which site is requesting your page. This is really secure than option 1 (unless users' browsers are malicious, of course). NOTE: Not all browswers support . See linked reference for supported browsers Same Origin Policy Same Origin Policy will not affect you as far as your site and your clients site do not access each others DOM. CORS Cross-Origin Resource Sharing should be considered if a script from your clients' website makes an AJAX request ( ) to the resources in your site. But as far as your question is concerned, this is not"
+},
+"75305169": {
+"author": "jmindel",
+"text": "通过模型输出中的隐藏状态取最后一层表示即可，配合输出隐藏状态的开关。若用束搜索等解码方式，需把编码器输出和注意力掩码按束数复制对齐，否则维度不匹配；贪心或对比搜索则无需复制。取舍是取隐藏层便于分析和复用表示，但会增加显存与计算开销，解码参数也要相应调整。",
+"license": "CC BY-SA 4.0",
+"originalText": "Much easier than anticipated! For anyone else looking for an answer, this page in HuggingFace's docs wound up helping me the most. Below is an example with code based heavily on that page. First, to get the hidden layer embeddings: Note that using above is only necessary for decoding methods such as beam search. Otherwise, no repetition in the hidden layer embedding is necessary. HuggingFace provides many methods for decoding, just as would be accessible via 's options. These are documented in the article linked above. To provide an example of decoding using beam search with beams: Similar approaches can be taken for greedy and contrastive search, with different parameters. Similarly, different stopping criteria can be used."
+},
+"76000137": {
+"author": "Rok Benko",
+"text": "模型把任意长度文本映射成固定维度的稠密向量，维度由模型输出层预设，与输入词数无关，向量各维共同编码语义，无法逐维对应原文。相同文本的余弦相似度应为 1，接近 1 说明语义相近。取舍是固定维度便于统一检索，但会压缩长文本细节，相似度阈值需按场景调。",
+"license": "CC BY-SA 4.0",
+"originalText": "Q1: How is this massive list correlated with my 4-word text? A1: Let's say you want to use the OpenAI model. No matter what your input is, you will always get a 1536-dimensional embedding vector (i.e., there are 1536 numbers inside). You are probably familiar with 3-dimensional space (i.e., X, Y, Z). Well, this is a 1536-dimensional space, which is very hard to imagine. Why are there exactly 1536 numbers inside the embedding vector? Because the model has an output dimension of 1536 . It's pre-defined. Q2: I create embeddings of the text I want to use in the query. Note that it is exactly the same as the text of the original content: . When I run cosine similarity, the value is . Should the value be to indicate an identical value? A2: Yes, the value should be if you calculate cosine similarity between two identical texts. See an example here . For an example of semantic search based on embeddings, see this answer ."
+},
+"76769872": {
+"author": "simpleApp",
+"text": "要在构造向量库对象时通过 embedding_function 参数传入，而不是建好后再补。向量库在写入和查询时都依赖它把文本转成向量，构造时绑定能保证两边一致；若中途换模型，已有向量会与新查询向量不在同一空间，需重建。",
+"license": "CC BY-SA 4.0",
+"originalText": "embedding_function need to be passed when you construct the object of . source : Chroma class Class Code so your code would be: and result you will see as"
+},
+"75733749": {
+"author": "Rok Benko",
+"text": "可以，请求时传 dimensions 参数指定更小维度，模型会做降维且基本保留语义表示能力。默认维度由模型固定，降维能省存储和检索开销，但维度越低区分度越弱，需按召回效果权衡；同一集合内必须统一维度。",
+"license": "CC BY-SA 4.0",
+"originalText": "You need to use the parameter with the OpenAI Embeddings API. As stated in the official OpenAI documentation : By default, the length of the embedding vector will be for or for . You can reduce the dimensions of the embedding by passing in the parameter without the embedding losing its concept-representing properties. We go into more detail on embedding dimensions in the embedding use case section."
+},
+"76080831": {
+"author": "Dattatray",
+"text": "Chroma 返回的是向量间距离而非相似度分数，距离越小说明向量在空间中越接近，语义越相似。因此低分确实对应高相关性，但要注意这是距离度量，与余弦相似度方向相反，阈值判断时需按距离逻辑处理。",
+"license": "CC BY-SA 4.0",
+"originalText": "as you said, it's returning the 'distance' between the two vectors when it searches. those vectors are similar will be placed closer to each other in vector space. lower distance means documents are more similar to each other."
+},
+"77794024": {
+"author": "Chris Mungall",
+"text": "Chroma 默认使用 L2 距离，创建集合时可通过元数据指定 hnsw:space 为 cosine 切换度量方式。已有集合需重建或迁移，因为距离函数在索引构建时确定，事后无法直接更改，选型时要提前规划。",
+"license": "CC BY-SA 4.0",
+"originalText": "ChromaDB does have similarity search. The default is L2, but you can change it as documented here ."
+},
+"74432548": {
+"author": "nbertagnolli",
+"text": "使用 IDSelector 把允许参与检索的向量 ID 传给 search 的 params 参数，Faiss 会在搜索阶段过滤掉未选中的向量。这样无需重建索引即可实现子集检索，代价是过滤会增加少量开销，且需维护 ID 映射关系。",
+"license": "CC BY-SA 4.0",
+"originalText": "This was driving me mad too! I've put together a small working example below. TLDR: the selector needs to be an argument to Let's start by creating a simple index and searching the whole thing: The output when you run this is . So the colsest vectors are at those indecies. Now let's filter out index 4 and see what happens. This is done by creating the selector and then adding it to . This outputs So we removed the 4th index from the search!"
+},
+"2907087": {
+"author": "wheaties",
+"text": "两者都能做跨语言绑定，没有轻松方案。Boost.Python 与 C++ 结合紧、模板友好，适合纯 Python 嵌入；SWIG 支持多目标语言、配置式生成包装，适合还要接 Java 等场景。难点都在异常、线程和跨语言多态的映射，需按团队与目标语言取舍。",
+"license": "CC BY-SA 2.5",
+"originalText": "It's sure easy to embed Python by using the Boost::Python library (ok, ok, sarcasm.) Nothing is \"easy\" when it comes to cross-language functionality. Boost has done a great deal to aid such development. One of the developers I've worked with swears on the Boost->Python interface. His code can be programmed by a user in Python, with a REPL built right into the UI. Amazing. However, my experience has been better observed using SWIG and other languages such as Java. I'm currently working with SWIG to wrap C++ with Python. There's all sorts of gotchas with exceptions, threading, cross-language polymorphism and the like. I'd look at these two places first. As I said, nothing will be \"easy\" but both these make life more livable."
+},
+"78095982": {
+"author": "LiteApp",
+"text": "按语言分集合能保证检索语境正确，也便于按区域拆分扩容；把标题、品牌、类目合成单向量可降低管理开销。但无权重合并会丢失字段重要性，品牌名与常用词冲突时精度下降。可改用加权向量或分字段建向量再融合，兼顾效率与准确。",
+"license": "CC BY-SA 4.0",
+"originalText": "You seem like you have thought this through already, and your method is valid, practical, simple and scalable. Here is a quick overview of what I think about your particular question. Pros of your method By segregating data into collections based on language, you ensure that searches are conducted within the correct linguistic context. It's quite rare for users to mix languages in search terms so I feel like you are right on this point. In terms of scalability, your approach seems optimal as you can expand linearly as your database grows. The separation of the languages could allow you to separate the databases for the different regions, Chinese in China, English in England and query only the one from the right region. Combining relevant fields into a single vector for each language streamlines the search process. This approach reduces the complexity of managing multiple vectors for each product, which can lower overhead and improve efficiency Cons of your method As you stated previously, combining fields without weighting can lead to less precise search outcomes because there is no way to tell which keywords are important. The combined vector approach might not always accurately r"
+}
+}

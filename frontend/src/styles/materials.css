@@ -1,0 +1,336 @@
+/* ==========================================================================
+   拾职 · 表面层（克制版）
+   原则：实色平面 + 1px 描边 + 极轻投影；不用渐变填充、不用毛玻璃、不用颗粒。
+   1) 画布：纯色页面底，去掉渐变网格与胶片颗粒
+   2) 三级表面：soft / raised / glass（统一为实色，仅投影强度不同）
+   3) 交互：位移幅度收敛，以描边与底色变化为主
+   ========================================================================== */
+
+:root {
+  /* —— 表面 —— */
+  --glass-surface: #ffffff;
+  --glass-strong: #ffffff;
+  --glass-border: var(--line);
+  --mat-soft: #ffffff;
+  --mat-soft-deep: #fbfbf8;
+
+  /* —— 阴影三档：只保留“贴近纸面”的一层，浮层才用更大扩散 —— */
+  --shadow-1: 0 1px 2px rgba(20, 33, 26, 0.04);
+  --shadow-2: 0 1px 2px rgba(20, 33, 26, 0.05), 0 10px 28px -20px rgba(20, 33, 26, 0.26);
+  --shadow-3: 0 2px 4px rgba(20, 33, 26, 0.05), 0 24px 56px -32px rgba(20, 33, 26, 0.36);
+  --surface-shadow: var(--shadow-2);
+
+  /* 兼容旧写法 `box-shadow: var(--edge-light), var(--shadow-2)`，值为全透明 */
+  --edge-light: inset 0 0 0 0 transparent;
+
+  /* —— 缓动：去掉回弹 —— */
+  --spring: cubic-bezier(0.2, 0.8, 0.25, 1);
+  --spring-soft: cubic-bezier(0.2, 0.8, 0.25, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.25, 1);
+}
+
+/* --------------------------------------------------------------------------
+   1. 画布
+   -------------------------------------------------------------------------- */
+
+#app .layout,
+#app .login-page {
+  background-color: var(--page-bg);
+  background-image: none;
+}
+
+/* --------------------------------------------------------------------------
+   2. 表面
+   -------------------------------------------------------------------------- */
+
+/* 2.1 内容面：实色 + 描边，靠边界而不是投影分层 */
+#app :is(.card, .el-card) {
+  background-color: var(--card-bg);
+  background-image: none;
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+/* 2.2 顶栏：实色白条 + 发丝分隔线 */
+#app .layout .topbar {
+  position: relative;
+  background: #ffffff;
+  border-bottom: 1px solid var(--line);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#app :is(.filter-section, .filter-card, .search-bar) {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+#app .jobs-page .filter-section {
+  background: #ffffff;
+  border-color: var(--line);
+  box-shadow: none;
+}
+
+/* 2.3 浮层：弹窗、下拉、气泡 */
+.el-dialog {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-3);
+  animation: dialog-in 0.22s var(--ease-out) both;
+}
+
+:is(.el-popover.el-popper, .el-dropdown__popper, .el-select__popper.el-popper) {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow-2);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* 2.4 工具类 */
+.mat-glass,
+.mat-soft,
+.mat-raised {
+  background: #ffffff;
+  border: 1px solid var(--line);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.mat-raised {
+  box-shadow: var(--shadow-1);
+}
+
+/* 渐变描边已停用（保留类名，避免模板报样式缺失） */
+.mat-edge::before {
+  display: none;
+}
+
+/* 内嵌块：统计小格、提示条 */
+.mat-inset {
+  background: var(--surface-muted);
+  border: 1px solid var(--line-soft);
+  box-shadow: none;
+}
+
+/* --------------------------------------------------------------------------
+   3. 交互反馈：以描边/底色为主，位移只留给“可点开”的卡片
+   -------------------------------------------------------------------------- */
+
+#app :is(.job-card, .topic-card, .stat-card, .tile-card) {
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+@media (hover: hover) {
+  #app .job-card:hover,
+  #app .job-card:focus-within {
+    transform: none;
+    border-color: var(--line-strong, #cdd2c6);
+    box-shadow: none;
+  }
+  #app :is(.topic-card, .stat-card, .tile-card):hover {
+    transform: none;
+    border-color: var(--line-strong, #cdd2c6);
+    box-shadow: none;
+  }
+}
+
+#app :is(.el-button, .icon-button, .hero-link, .tags-toggle, .orbit-control, .topic-action) {
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+@media (hover: hover) {
+  #app :is(.el-button, .icon-button, .hero-link, .orbit-control, .topic-action):not(:disabled, .is-loading):hover {
+    transform: none;
+  }
+}
+
+#app :is(.el-button, .icon-button, .hero-link, .orbit-control, .topic-action):not(:disabled, .is-loading):active {
+  transform: none;
+  opacity: 0.86;
+  transition-duration: 0.08s;
+}
+
+#app .el-button--primary {
+  background-image: none;
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  #app .el-button--primary:not(.is-disabled):hover {
+    box-shadow: none;
+  }
+}
+
+/* 图标按钮按下时的扩散底已停用，只留底色变化 */
+#app .icon-button::after {
+  display: none;
+}
+
+/* 焦点环统一 */
+#app :is(.job-card, .topic-card):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
+}
+
+/* --------------------------------------------------------------------------
+   4. 骨架屏
+   -------------------------------------------------------------------------- */
+
+.skeleton {
+  display: block;
+  border-radius: 6px;
+  background: linear-gradient(100deg, #eef0e8 22%, #f7f8f3 40%, #eef0e8 58%);
+  background-size: 300% 100%;
+  animation: skeleton-wave 1.6s ease-in-out infinite;
+}
+.skeleton--dark {
+  background: linear-gradient(100deg, #23463a 22%, #315344 40%, #23463a 58%);
+  background-size: 300% 100%;
+}
+
+/* --------------------------------------------------------------------------
+   5. 动效：只做“出现”，不做“表演”
+   -------------------------------------------------------------------------- */
+
+.page-enter-active {
+  transition: opacity 0.2s var(--ease-out), transform 0.22s var(--ease-out);
+}
+.page-leave-active {
+  transition: opacity 0.12s ease;
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.page-leave-to {
+  opacity: 0;
+}
+
+@keyframes surface-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes skeleton-wave {
+  0% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -30% 0;
+  }
+}
+
+@keyframes pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* 滚动渐入：main.js 里的 v-reveal 指令会挂上 .surface-enter */
+@media (prefers-reduced-motion: no-preference) {
+  .surface-enter {
+    animation: surface-in 0.34s var(--ease-out) both;
+  }
+}
+
+/* 列表依次入场：容器加 .stagger */
+.stagger > * {
+  animation: rise-in 0.34s var(--ease-out) both;
+}
+.stagger > *:nth-child(1) { animation-delay: 0.01s; }
+.stagger > *:nth-child(2) { animation-delay: 0.04s; }
+.stagger > *:nth-child(3) { animation-delay: 0.07s; }
+.stagger > *:nth-child(4) { animation-delay: 0.1s; }
+.stagger > *:nth-child(5) { animation-delay: 0.13s; }
+.stagger > *:nth-child(6) { animation-delay: 0.16s; }
+.stagger > *:nth-child(7) { animation-delay: 0.19s; }
+.stagger > *:nth-child(8) { animation-delay: 0.21s; }
+.stagger > *:nth-child(9) { animation-delay: 0.23s; }
+.stagger > *:nth-child(10) { animation-delay: 0.25s; }
+.stagger > *:nth-child(n + 11) { animation-delay: 0.26s; }
+
+/* 进度条从左侧生长 */
+.grow-bar > span {
+  transform-origin: left center;
+  animation: grow-x 0.5s var(--ease-out) both;
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   6. 细节：滚动条
+   -------------------------------------------------------------------------- */
+
+#app ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+#app ::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 99px;
+  background-clip: content-box;
+  background-color: #cdd2c6;
+}
+#app ::-webkit-scrollbar-thumb:hover {
+  background-color: #b4bbae;
+}
+#app ::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* 顶栏下沿的渐隐分隔线由实线取代，不再额外绘制 */
+#app .topbar::after {
+  display: none;
+}
+
+/* --------------------------------------------------------------------------
+   7. 降级
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > *,
+  .grow-bar > span,
+  #app .el-dialog {
+    animation: none !important;
+  }
+}

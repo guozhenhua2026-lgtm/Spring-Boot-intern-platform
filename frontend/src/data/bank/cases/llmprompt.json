@@ -1,0 +1,266 @@
+{
+"77469097": {
+"author": "Davide Fiocco",
+"text": "较新的多模态模型支持直接把 PDF 作为文件输入随请求上传，模型自行解析版面与文字，无需先本地抽文本再拼接提示。做法是把文件内容按接口要求编码传入，再附上用户问题。取舍是省去解析库和分块逻辑、保留表格版式，但受文件大小与模型能力限制，成本也高于纯文本。",
+"license": "CC BY-SA 4.0",
+"originalText": "May 2025 edit: according to the official guide , using OpenAI GPT-4.1 allows to extract content of (or answer questions on) an input pdf file stored locally, with a solution along the lines of The can of course be replaced with the desired user request and I assume that the openai key is stored in a env var named . P.S. I have edited the answer as this approach is much more streamlined w.r.t to the assistants-based 2024 solution that you can see in the edit history, heavily inspired by https://medium.com/@erik-kokalj/effectively-analyze-pdfs-with-gpt-4o-api-378bd0f6be03"
+},
+"75773786": {
+"author": "Crypto",
+"text": "GPT-4 的 API 访问当时是分批开放的，即使有 ChatGPT Plus 订阅也不等于 API 权限，两者计费与权限体系独立。需要确认账号是否已被授予该模型权限，没有则申请加入等待列表，同时检查所用模型名和接口是否正确。取舍是等待授权期间可先用 3.5 开发，但能力与上下文长度有差距。",
+"license": "CC BY-SA 4.0",
+"originalText": "Currently the GPT 4 API is restricted, Even to users with a Chat GPT + subscription. You may need to join the Waitlist for the API."
+},
+"75637545": {
+"author": "user2366158",
+"text": "HTTP 触发函数和 Firestore 事件触发函数的 CORS 行为不同，前者容易被浏览器拦。可改成客户端写请求集合，由事件触发函数读文档、调 OpenAI、把结果写回响应集合，客户端再订阅响应。代价是多一次写入和异步链路，但避开了跨域，也把密钥留在服务端。",
+"license": "CC BY-SA 4.0",
+"originalText": "The best solution to this problem is to avoid using when you have CORS issues. Instead: Come up with a name for a new Firestore collection. Set up a cloud function that is triggered by the creation of a new document in that collection. Put the logic that talks to the OpenAI API in the cloud function. When you have the response, write it to a collection in Firestore (wherever you want). From the client: Write to the aforementioned collection when you want to make a request. Subscribe to the collection that the cloud function writes to. All together, a new request from the client causes this cascade: A write to the Firestore collection for requests. A cloud function read of that document, plus an API call and any other necessary logic. A write to a Firestore collection for responses. An update on the client in response to that document update. The reason this alternative approach is required is that an cloud function has different CORS behavior than a cloud function triggered by a Firestore event."
+},
+"63380543": {
+"author": "Jindřich",
+"text": "它按 BPE 子词而非字符计数，训练上下文上限 1024 个子词，prompt 和生成内容合计不能超。常见词算一个单元，生僻词会拆到字节级，所以字符数不等于子词数。超长可继续生成，但模型能看的历史永远截断在 1024，取舍在于长 prompt 更占内存且挤占生成空间。",
+"license": "CC BY-SA 4.0",
+"originalText": "GPT-2 does not work on character-level but on the subword level. The maximum length of text segments in was trained on was 1,024 subwords. It uses a vocabulary based on byte-pair-encoding . Under such encoding, frequent words remain intact, infrequent words get split into several units, eventually down to the byte level. In practice, the segmentation looks like this (69 characters, 17 subwords): At the training time, there is no difference between the prompt and the answer, so the only limitation is that the prompt and answer cannot be longer than 1,024 subwords in total. In theory, you can continue generating beyond this, but the history model considers can never be longer. The selection of only influences memory requirements. A long query also needs more memory, but it is probably not the main limitation"
+},
+"72139717": {
+"author": "nightrain",
+"text": "前端直接调用会把 API Key 暴露在浏览器里，任何人打开开发者工具都能拿到，所以生产环境应经后端代理转发。若仅本地调试，可把密钥放在不提交的配置文件中，请求体按所选模型要求组织 prompt 与问题字段，并注意模型名与接口版本匹配。",
+"license": "CC BY-SA 4.0",
+"originalText": "Posting the correct link that currently works: and here is how the data should look like for question answering with davinchi-003 engine: here the is the prompt text I sent o the engine and is the question I want the engine to answer based on the prompt."
+},
+"73186315": {
+"author": "AminMal",
+"text": "先确认 pip 把可执行文件装到了哪个目录，通常不在默认 PATH 里；把该目录加入 PATH 或用完整路径调用。若提示权限不足，说明文件存在但缺少执行权限，需给该文件加可执行位。用 sudo 时环境变量可能切换成 root 的 PATH，导致仍找不到，应检查 sudo 下的路径或改用绝对路径。",
+"license": "CC BY-SA 4.0",
+"originalText": "Basically pip installs the packages under its related python directory, in a directory called (most likely, I'm not a python expert tbh). This is not included in the path you provided. First, ask pip to show the location to the package: The output would be something like this: So your package will be available in Either add to your path, or use the complete address to your package, or try to access it using your python: To get more information about the flag, run . Update So as you mentioned in the comments, you get after you add the directory to your package. This actually means that the package exists, but it's not permitted by your OS to execute. This is the thing you have to do, locate your package, and then: And the reason you're getting after you use sudo directly with the package, is that you update your path variable in , but when you use , superuser uses instead of ."
+},
+"77402772": {
+"author": "user22900376",
+"text": "用 n 参数控制每个输入生成多少个候选，默认是 1。设成大于 1 会返回多个 choice，需要按索引遍历取用，不能只读第 0 个。计费按所有候选生成的 token 总数算，候选越多成本越高，所以除非确实需要比较多个结果，否则保持 n=1 更省。",
+"license": "CC BY-SA 4.0",
+"originalText": "From what I see, the documentation says that if you set the parameter to more than 1 you will get more than one \" \". https://platform.openai.com/docs/api-reference/chat/create n integer or null Optional Defaults to 1 How many chat completion choices to generate for each input message. Note that you will be charged based on the number of generated tokens across all of the choices. Keep n as 1 to minimize costs. I don't know the concept behind naming it , but I can tell you that the default is , so you always will have to access index from unless you change the parameter."
+},
+"77218224": {
+"author": "esqew",
+"text": "转写接口的响应格式参数支持 srt，调用时把该参数设为 srt 即可，官方 Python SDK 里作为命名参数传入。这样服务端直接返回带时间轴的字幕文本，省去自己按分段结果拼时间码。若需要更细粒度控制，也可以取分段数据自行生成，但直接指定格式最省事。",
+"license": "CC BY-SA 4.0",
+"originalText": "A cursory look at OpenAI's docs shows that is a supported value for the parameter on the endpoint. With the official Python bindings you're using in your example, you should be able to pass this as a named parameter to your invocation:"
+},
+"75079926": {
+"author": "Exadra37",
+"text": "令牌绝不能硬编码在客户端，反编译和中间人抓包都能轻易取出。正确做法是让 App 调自己的后端，由后端持有密钥并转发请求，客户端只拿短期、受限的会话凭证。同时做证书校验、代码混淆和请求签名，降低被抓包和逆向的风险，密钥轮换也要能随时进行。",
+"license": "CC BY-SA 4.0",
+"originalText": "Your Problem They provide me with an API token which I use to make the API calls from my android mobile app (react native) I know it is a bad practice to store this API token on the mobile client because attackers might still it and use my quota and money. Yes, its indeed a very bad practice, but at least you are aware of the risks, while a lot use this approach without realising how easy its for an attacker to grab such secrets (Api tokens, API Keys, whatever you name them). In a series of articles I wrote on Mobile API Security I show how easy it can be done with static analyses and with a MitM attack: How to Extract an API key from a Mobile App with Static Binary Analysis : The range of open source tools available for reverse engineering is huge, and we really can't scratch the surface of this topic in this article, but instead we will focus in using the Mobile Security Framework(MobSF) to demonstrate how to reverse engineer the APK of our mobile app. MobSF is a collection of open source tools that present their results in an attractive dashboard, but the same tools used under the hood within MobSF and elsewhere can be used individually to achieve the same results. During this a"
+},
+"63321892": {
+"author": "Gewure",
+"text": "把待分类文本拼进提示，让模型补全结尾的判定词，控制生成长度和温度以稳定输出。分类依赖上下文语义而非关键词，所以能识别不含脏话的冒犯。取舍是提示设计影响准确率，复杂边界需示例引导，简单布尔判断用较小模型也可行。",
+"license": "CC BY-SA 4.0",
+"originalText": "(i substituted hateful language with ******** in the following samples) Given samples like: GPT-3 can indeed then decide if a given input is hateful or not. GPT-3 actually is implementing filters that will very effectively tell if an arbitrary comment is hatefull or not. You would just enter the msg and let GPT3 autcomplete the part at the end, setting tokens to about ~6 and temperature setting 90%. Boolean-ish classification that also relies on more complex context (you can insult someone without using foul-language) id doeable with GPT3 and can also be done with GPT2."
+},
+"76407803": {
+"author": "chemFour",
+"text": "嵌套结构建议用基于 Pydantic 的输出解析器，它能把模型返回的 JSON 按嵌套模型定义逐层校验和转换，比通用结构化解析器更严格。代价是需要为每层字段写模型定义，模型输出不合 schema 时会解析失败，通常要配合重试或修复机制提高成功率。",
+"license": "CC BY-SA 4.0",
+"originalText": "From what I can see the recommended approach is to use the pydantic output parser as opposed to the structured output parser... python.langchain.com/docs/modules/model_io/output_parsers /… (and dealing with nesting explained here... youtube.com/watch?v=yD_oDTeObJY ). e.g."
+},
+"79837650": {
+"author": "Matt Pitkin",
+"text": "这类模型通过推理强度参数控制思考量，通常以字典形式传入，取值为字符串档位。部分模型不接受该字段，需改用等价的低强度选项或换用支持该参数的模型。降低强度能减少延迟和 token 消耗，但复杂推理任务的准确率会下降，需按场景权衡。",
+"license": "CC BY-SA 4.0",
+"originalText": "The effort option seems to take a dictionary specifying the effort value as a string (see the example here ), with one of the options being (as noted by the OP , the model does not seem to take the option , but does take , which achieves the desired effect), so have you tried:"
+},
+"76104878": {
+"author": "Hritik Sharma",
+"text": "先把 blob 落成可读文件或可寻址的流，确认能正常播放、格式与采样率符合接口要求，再在回调里发起请求。常见失败是 blob 未完整写入或类型不对，导致上传后解析失败，因此先验证文件可读性再调用。",
+"license": "CC BY-SA 4.0",
+"originalText": "Just call function in your , of function. Also, make sure you are able to the file and try to play it. Sometimes, the is which causes while executing the code."
+},
+"76994077": {
+"author": "Rok Benko",
+"text": "代码解释器没有独立端点，已并入 Assistants API 的工具能力，在沙箱中写并运行 Python，可迭代修正失败代码并处理文件。做法是创建带该工具的 Assistant 和线程，提交消息后轮询运行结果，而不是直接调用某个解释器接口。",
+"license": "CC BY-SA 4.0",
+"originalText": "UPDATE: April 2024 The OpenAI Assistants API has been released. See the migration guide . UPDATE: November 2023 The Code Interpreter tool is now available through the OpenAI Assistants API , as stated in the official OpenAI documentation : Code Interpreter allows the Assistants API to write and run Python code in a sandboxed execution environment. This tool can process files with diverse data and formatting, and generate files with data and images of graphs. Code Interpreter allows your Assistant to run code iteratively to solve challenging code and math problems. When your Assistant writes code that fails to run, it can iterate on this code by attempting to run different code until the code execution succeeds. I created a personal math tutor and made a YouTube tutorial about it. It's a tutorial on how to use the Assistants API with the Code Interpreter tool. As the error says, the Code Interpreter API doesn't exist as of today. See the list of all OpenAI models in the official OpenAI documentation . Also, there's a discussion on the official OpenAI forum."
+},
+"75351597": {
+"author": "Benjamin Rowell",
+"text": "旧的 engines 端点已弃用，应改用 models 查询可用模型，对话走 completions 或 chat completions 端点。请求需带正确的 URL 路径、Authorization 头和 JSON 体，把原代码里的端点替换掉即可，整体请求结构可沿用。",
+"license": "CC BY-SA 4.0",
+"originalText": "I believe the engines API endpoints were deprecated in favour of models. For more info read here: https://help.openai.com/en/articles/6283125-what-happened-to-engines You will want to look at the completions endpoint instead https://platform.openai.com/docs/api-reference/completions Here's an example of the URL structure and headers required, using cURL. The general structure of the code should be fine, you'll just want to swap out the endpoint in use."
+},
+"75299615": {
+"author": "Rok Benko",
+"text": "不能，补全接口没有控制首行换行的参数，返回文本默认可能以换行开头。需要在客户端对结果做裁剪，比如去掉首尾空白再展示。取舍是服务端无法保证格式，清洗逻辑要放在调用方，并注意别误删正文中有意义的换行。",
+"license": "CC BY-SA 4.0",
+"originalText": "No, it's not possible. The OpenAI API returns the completion with a starting by default. There's no parameter for the Completions endpoint to control this. You need to remove the line break manually. An example response looks like this:"
+},
+"75935259": {
+"author": "Shane Powell",
+"text": "JSONL 要求每行是一个独立完整的 JSON 对象，行与行用换行分隔，不能整体包成数组，也不能一行跨多个对象。常见错误是格式化后对象被拆成多行。取舍是这种格式便于流式逐行读取，但必须保证每行可单独解析，上传前应逐行校验。",
+"license": "CC BY-SA 4.0",
+"originalText": "The JSONL format is where the each json object is sperated by a newline characater. So your output should be: i.e. one LINE per json object"
+},
+"72554328": {
+"author": "VonC",
+"text": "目前没有面向客户的Copilot微调入口。其补全目标是预测下一个token，擅长短期依赖而难保证全局可编译性；用可编译性作奖励做强化学习又易导致灾难性遗忘。取舍是约束解码类方法能提升编译率，但会牺牲多样性和准确度。",
+"license": "CC BY-SA 4.0",
+"originalText": "There does not seem to be a client-facing feature allowing you to fine-tune Copilot directly. Here are two illustration as to why this feature is, for now (Q2 2022) missing. The Copilot feature page initially included this: How will GitHub Copilot get better over time? GitHub Copilot doesn’t actually test the code it suggests, so the code may not even compile or run. GitHub Copilot can only hold a very limited context, so even single source files longer than a few hundred lines are clipped and only the immediately preceding context is used. And GitHub Copilot may suggest old or deprecated uses of libraries and languages. You can use the code anywhere, but you do so at your own risk. As Tomek Korbak explains on Twitter : Actually, Copilot's completions will always be optimised for human's liking, not necessarily compiler's liking. That's because the language model training objective (predicting the next token in text) is great at capturing short-term dependencies (which explains the human feel of generated snippets). But it struggles to capture long-term, global, semantic properties of generated sequences such as compilability. And there's no easy way of including compilability as a"
+},
+"75648132": {
+"author": "Rok Benko",
+"text": "检查max_tokens，未设置时默认值很小导致截断。调大后仍截断是因为提示词与补全的token总数不能超过模型上下文长度，需同时控制输入长度。GPT-3.5/4的Chat接口默认值不同，迁移时容易忽略。",
+"license": "CC BY-SA 4.0",
+"originalText": "In general GPT-3 API (i.e., Completions API ) If you get partial completion (i.e., if the completion is cut off), it's because the parameter is set too low or you didn't set it at all (in this case, it defaults to ). You need to set it higher, but the token count of your prompt and completion together cannot exceed the model's context length . See the official OpenAI documentation : GPT-3.5 and GPT-4 API (i.e., Chat Completions API ) Compared to the GPT-3 API, the GPT-3.5 and GPT-4 APIs have the parameter set to by default. Your case You're using (i.e., the GPT-3 API). If you don't set the completion you get will be cut off. Take a careful look at the tutorial you're referring to once again. If you run , the OpenAI API will return a completion: Light 0 should be red: [{\"light_id\": 0, \"color\": {\"hue\": 0, \"saturation\": 254, \"brightness\": 254}},{\"light_id\": 1, \"color\": }] Light 1 should be orange: [{\"light_id\": 0, \"color\": {\"hue\": 0, \"saturation\": 254, \"brightness\": 254}},{\"light_id\": 1, \"color\": {\"hue\": 7281, \"saturation\": 254, \"brightness\": 254}}] test.py"
+},
+"70069026": {
+"author": "btbbass",
+"text": "文件元数据需要异步处理，刚上传时状态未就绪，接口无法使用。应轮询文件状态直到变为processed再调用，而不是上传后立即引用。文档对此说明不足，容易误判为接口故障。",
+"license": "CC BY-SA 4.0",
+"originalText": "After a few hours (the day after) the file metadata status changed from to and the file could be used in the Answer API as stated in the documentation. I think this need to be better documented in the original OpenAI API reference."
+},
+"76048714": {
+"author": "Tolu",
+"text": "数据少时提示工程通常优于微调，大模型靠上下文学习就能抽取答案；数据充足时微调小模型更划算。大模型具备语言模仿能力，小模型上下文学习弱，但微调成本低，适合极窄领域。资源有限时可在BERT等小模型上微调，或用精心设计的提示驱动中等模型替代API。",
+"license": "CC BY-SA 4.0",
+"originalText": "I found a medium piece which goes a long way in clarifying this here . Quoting from the conclusion in the above, In the low data domain, prompting shows superior performance to the respective fine-tuning method. To beat the SOTA benchmarks in fine-tuning, leveraging large frozen language models in combination with tuning a soft prompt seems to be the way forward. It appears prompting an LLM may outperform fine tuning a smaller model on domain-specific tasks if the training data is small and vice versa if otherwise. Additionally, in my own personal anecdotal experience with ChatGPT, Bard, Bing, Vicuna-3b, Dolly-v2-12b and Illama-13b, it appears models of the size of ChatGPT, Bard and Bing have learned to mimic human understanding of language well enough to be able to extract meaningful answers from context provided at inference time. It seems to me the smaller models do not have that mimicry-mastery and might not perform as well with in-context learning at inference time. They might also be too large to be well suited for fine-tuning in a very limited domain. My hunch is that for very limited domains, if one is going the fine-tuning route, fine-tuning on much smaller models like BER"
+},
+"78557135": {
+"author": "chitown88",
+"text": "遍历响应中的每个元素，对单个元素调用JSON序列化后打印并换行，即可一行一个。若要美化输出，序列化时传入缩进参数，让嵌套结构可读。注意响应对象需先转成可序列化的字典或模型导出结构，避免直接打印对象字符串。",
+"license": "CC BY-SA 4.0",
+"originalText": "Use Output: If you need to pretty print, you can just use the ident parameter: Output:"
+},
+"76711533": {
+"author": "Krista",
+"text": "客户端支持按方法覆盖配置，不必全局切换。调用Azure的聊天补全时显式传入Azure的endpoint和密钥，调用OpenAI的转写端点时显式传OpenAI配置。这样同一进程内两套凭据互不干扰，避免全局配置被覆盖导致请求发错端点。",
+"license": "CC BY-SA 4.0",
+"originalText": "Each API in the library accepts per-method overrides for the configuration options. If you want to access the Azure API for chat completions, you can explicitly pass in your Azure config. For the transcribe endpoint, you can explicitly pass the OpenAI config. For example:"
+},
+"76197173": {
+"author": "offscriptdev",
+"text": "报错说明请求负载里没有model字段，通常是传参时把嵌套对象整体塞进了请求体，导致字段被包错层级。聊天补全端点要求顶层有model字符串和messages数组，每个消息含role和content。应展平参数、去掉文档外属性，再按此结构发送。",
+"license": "CC BY-SA 4.0",
+"originalText": "I used your code and experienced the same error. I investigated the network request and saw that the payload was malformed: So, as far as ChatGPT's api is concerned, you're only sending and . The reason you request is formed this way is because you're passing an object filled with other objects into . Also, I'm not sure where you're getting the property from, as it is not in the API doc, so I left that out. Here is the change you need to make: Another issue is that you're calling the create chat completion endpoint, but the properties you are sending are not correct. You are required to send: model : string messages : [{role: string, content: string}] So, you would also need to make an edit here: Cheers!"
+},
+"74667621": {
+"author": "Tanaike",
+"text": "不同端点返回结构不同：补全类端点返回的是文本字段，聊天类端点返回的是消息结构，没有文章属性。要取完整正文应改用聊天补全端点，从消息内容里取文本；若返回仍不符预期，需检查模型与提示词，避免直接套用旧端点字段。",
+"license": "CC BY-SA 4.0",
+"originalText": "Modification points: When I saw the official document of OpenAI API, in your endpoint of , it seems that the following value is returned. Ref In the case of , it seems that the endpoint of might be required to be used. Ref And, there is no property of . I thought that this might be the reason for your current issue. If you want to retrieve the values of from the endpoint of , how about the following modification? From: To: Note: If the value of is not your expected values, this modification might not be able to be used. Please be careful about this. Reference: Completions of OpenAI API"
+},
+"77168202": {
+"author": "Mdogdope",
+"text": "消息和函数分开算再相加：消息按条计固定开销，再对角色、内容等字段编码计长度，末尾加固定收尾 token；函数按每个计固定开销，加上名称、描述及参数属性的编码长度，枚举项另计。估算偏保守可留余量，实际计费以服务端为准。",
+"license": "CC BY-SA 4.0",
+"originalText": "I am going to walk you through calculating the tokens for gpt-3.5 and gpt-4. You can apply a similar method to other models you just need to find the right settings. We are going to calculate the tokens used by the messages and the functions separately then adding them together at the end to get the total. Messages Start by getting the tokenizer using tiktoken . We will use this to tokenize all the custom text in the messages and functions. Also add constants for the extra tokens the API will add to the request. Make a variable to hold the total tokens for the messages and set it to 0. Loop through the messages, and for each message add 3 to . Then loop through each element in the message and encode the value, adding the length of the encoded object to . If the dictionary has the \"name\" key set add an additional token to . Finally we need to add 3 to , for the ending tokens. Functions Now we are going to calculate the number of tokens the functions will take. Start by making a variable to hold the total tokens used by functions and set it to 0. Next we are going to loop through the functions and add tokens to . Loop through the functions and add 7 to for each function. Then add the"
+},
+"77495568": {
+"author": "DarioB",
+"text": "当时 Assistant 接口不支持用 response_format 强制结构化输出，该参数只在部分聊天补全模型上生效。可行做法是在指令里明确要求输出 JSON 并给出示例，再在客户端做解析与校验，解析失败时重试或降级处理，不能依赖接口层保证格式。",
+"license": "CC BY-SA 4.0",
+"originalText": "At the time of writing this answer it is not possible to return a formatted JSON response with openai assistants as explained in this forum thread ."
+},
+"77494171": {
+"author": "Sipke Castelein",
+"text": "Cmd 下 JSON 作为字符串传参，双引号需转义，换行符也会破坏解析。应把整个 JSON 体用单引号包住，内部属性名和值保留双引号，并去掉多余换行；也可把请求体写入文件再用数据文件参数提交，避免 shell 转义问题。",
+"license": "CC BY-SA 4.0",
+"originalText": "This is caused by the characters you parse in your JSON. The JSON data is parsed as a string, so we don't need the newline characters. A valid JSON command would be EDIT The format problem is caused by using double quotes (\") instead of single quotes (') around the JSON body. In this link , the following can be found in the first paragraph: JSON data is passed as a string. Double quotes in JSON must be escaped with the backslash \"\\ \" on Windows computers. In your case, that means that the data parsed after the data switch should be formatted as follows: Note the single quotes around the whole JSON body, but the double quotes around the properties and values!"
+},
+"75084272": {
+"author": "Tyler Kim",
+"text": "先确认 API 原始响应是否正确，再检查前端渲染环节。常见原因是 CSS 的 white-space 设置把换行和空格折叠了，导致看起来格式丢失。定位时应打印原始响应体，区分是模型输出问题还是展示层问题，避免误改提示词。",
+"license": "CC BY-SA 4.0",
+"originalText": "The problem was on my side's frontend. The openAI API was returning the correct response, and I was rending the result with the wrong whitespace CSS settings"
+},
+"74325785": {
+"author": "Robert Ross",
+"text": "RGBA 的 A 是透明度通道，接口要求带 Alpha 时需把 RGB 转成 RGBA。可用图像处理库的 convert 方法补上 alpha 通道，再编码为 PNG 上传。关键是确认接口实际要求的通道格式，转换时保留原图色彩，避免手动拼字节出错。",
+"license": "CC BY-SA 4.0",
+"originalText": "The A in RGBA stands for Alpha, which is simply a value for opacity. Since this is the type needed for OpenAI, you should convert the plain RGB to RGBA leveraging an existing library. In python, I used the Python Image Library (PIL) convert function to complete this task."
+},
+"70531364": {
+"author": "fcagnola",
+"text": "不需要每条都加固定开场白，重点是提供几百组以上的用户与机器人问答对，让模型从样本中学习对话模式。数据应贴近真实交互分布，格式统一为 prompt-completion 配对。开场白可放在推理时的系统提示里，而非训练数据中重复。",
+"license": "CC BY-SA 4.0",
+"originalText": "I contacted OpenAI's support and they were extremely helpful: I'll leave their answer here. the prompt does not need the fixed intro every time. Instead, you'll just want to provide at least a few hundred prompt-completion pairs of user/bot exchanges. We have a sample of a chatbot fine-tuning dataset here ."
+},
+"75041247": {
+"author": "joeymalvinni",
+"text": "官网首页不是API端点，只有文档列出的路径如/v1/completions、/v1/models才处理请求。应使用对应资源路径并携带认证头，用cURL或SDK按文档示例调用，否则返回的是网页而非JSON结果。",
+"license": "CC BY-SA 4.0",
+"originalText": "Sending a POST request to will not return the result you want, because this URL is not used by the OpenAI API. Here's an example of a cURL request which completes the message And this is an example of what the API will respond with: This is the full list of API paths: Instead, you can use the URLs listed in the OpenAI documentation : List models GET Retrieve model GET Create completion POST Create edit POST Create image POST Create image edit POST Create image variation POST Create embeddings POST More found in the OpenAI documentation ."
+},
+"76879776": {
+"author": "Dan",
+"text": "用官方提供的模型工厂来构造模拟响应对象，按真实返回类型填充字段，再注入到被测代码的客户端里。这样测试不依赖网络和密钥，速度快且可复现；代价是模拟对象与真实契约可能漂移，需随 SDK 升级同步维护，关键路径仍应保留少量集成测试。",
+"license": "CC BY-SA 4.0",
+"originalText": "Try using AzureOpenAIModelFactory to mock all OpenAIClient response types, see: AzureOpenAIModelFactory.ChatCompletions Method Hope that helps"
+},
+"78429932": {
+"author": "Brett Doffing",
+"text": "给模型设置停止 token，让生成在首个完整回答结束时截断，避免模型继续自问自答。这依赖模型对停止符的遵循程度，不同提示词下可能提前截断；更稳的做法是配合提示词约束输出格式，并在应用层做后处理过滤多余内容。",
+"license": "CC BY-SA 4.0",
+"originalText": "Using a from Langchain, and setting a stop token for the model, I was able to get a single correct response."
+},
+"79917328": {
+"author": "furas",
+"text": "字符串占位符只代表变量名，直接塞 base64 会被当成普通文本而非图像。应使用消息占位符，在运行时传入包含图像内容块的消息对象，让模型按多模态格式解析。注意不同版本 API 写法有差异，需按所用版本构造消息结构。",
+"license": "CC BY-SA 4.0",
+"originalText": "is only placeholder for name of variable, and later you can use this variable to send text or image. Documentation for MessagePlaceholder shows and later or Other problem is that string is treated as normal text, not image. Langchain documentation for Messages suggests something like this: but for older langchain 0.3.x it may need Of course works also with newer version 1.x I made full working code - at least it doesn't raise error (eventually it shows some warnings about deprecated elements) and it recognizes object on image. But I tested it with so I had to use instead of ( is (pre)installed with ) It seems that in prompt is useless."
+},
+"78836024": {
+"author": "Yetiowner",
+"text": "是的，必须重发。OpenAI等接口遵循REST规范，请求本身无状态，服务端不保存你的会话。所谓多轮上下文，全靠客户端每次把完整历史拼进请求。想省token只能自己裁剪或摘要历史，但会丢信息，取舍在于成本与连贯性。",
+"license": "CC BY-SA 4.0",
+"originalText": "Unfortunately, you are going to have to resend all the context each time. Requests to openai conform to REST standards, meaning calls are stateless."
+},
+"78909701": {
+"author": "Reinmar Bielau",
+"text": "创建模型时开启日志概率输出，请求时把最大生成长度设为 1 并指定需要的候选数量，返回的是对数概率，用指数函数换算成概率。候选数越多开销越大，且只反映单步分布，多步联合概率需自行累乘。",
+"license": "CC BY-SA 4.0",
+"originalText": "You need to create model with Then request completion with one max token and the number of logprobs you need Then looks like this You can convert logprobs into probability with np.exp()."
+},
+"78389427": {
+"author": "Tanaike",
+"text": "生成配置里有候选数量字段，REST 接口目前只允许设为 1，而 Python SDK 的对应字段允许 1 到 8，但实测设大于 1 会报错，说明服务端尚未放开。现阶段只能多次调用或调高温度采样来近似多样性，等官方支持后再改配置。",
+"license": "CC BY-SA 4.0",
+"originalText": "When I saw the official document GenerationConfig of Method: models.generateContent , it says as follows. candidateCount: integer Optional. Number of generated responses to return. Currently, this value can only be set to 1. If unset, this will default to 1. It seems that in the current stage, is only 1. This is the same with \"v1\". Ref But, when I saw google.ai.generativelanguage.GenerationConfig of the official document, it says as follows. candidate_count: int Optional. Number of generated responses to return. This value must be between [1, 8], inclusive. If unset, this will default to 1. From this, it seems that it is possible to try to change the value of by the script. From this document, when your script is modified, it becomes as follows. In this case, please add . When I tested the above script with , an error like occurred. I guess that this value might be able to be changed in the future update. When a value of more than 1 got to be able to be used, please test the above-modified script. References: GenerationConfig google.ai.generativelanguage.GenerationConfig"
+},
+"79007155": {
+"author": "Matt Kornfield",
+"text": "不止。底层是RAG，一次问答通常触发两次模型调用：先根据问题、历史和指令判断意图，再结合检索到的文档片段、角色信息生成回答。两次的提示token都计费，所以自有数据场景成本明显高于纯对话，检索片段越多越贵。",
+"license": "CC BY-SA 4.0",
+"originalText": "There is a bit of magic going on when they \"use your data\"; it is essentially Retrieval Augmented Generation or RAG. Basically there's a few more steps than simply your prompt text. They explain it fairly well here : In total, there are two calls made to the model: For processing the intent: The token estimate for the intent prompt includes those for the user question, conversation history, and the instructions sent to the model for intent generation. For generating the response: The token estimate for the generation prompt includes those for the user question, conversation history, the retrieved list of document chunks, role information, and the instructions sent to it for generation."
+},
+"77285102": {
+"author": "logankilpatrick",
+"text": "两种都能跑，但拆成多条user/assistant交替消息通常效果更好，模型更容易识别示例的问答模式。提示工程目前偏经验，建议两种都实测对比。代价是消息条数变多、token略增，需在效果和成本间权衡。",
+"license": "CC BY-SA 4.0",
+"originalText": "You might want to check out our GPT best practices guide which talks about how to do prompting effectively. The reality is that prompt engineering for tasks like this is much more art than science today. I suggest trying both approaches but my hunch is the one with each example as a user message / assistant response separately will perform better based on experiments I have seen."
+},
+"76261677": {
+"author": "tchoe",
+"text": "先让模型输出压缩后的 JSON 示例，减少空格换行占用的 token；若仍超限，按字段拆分多次请求，再在本地拼装成完整对象。拆分增加请求次数和拼装复杂度，但能绕开单次上限；换更大上下文模型是最后手段，成本更高。",
+"license": "CC BY-SA 4.0",
+"originalText": "Try giving GPT a minified JSON example, i.e., instead of This way, GPT won't eat up tokens by giving you unnecessary spaces and line breaks. Otherwise, break up the JSON by its field properties and make separate completion requests. Once you get back each property separately, you can form the proper JSON object yourself. Last option: Go with GPT-4"
+},
+"78566807": {
+"author": "Lee-xp",
+"text": "messages 是角色消息数组，每条含 role 和 content，按 system、user、assistant 顺序排列，模型据此理解对话上下文。常见报错多来自语法细节，比如行尾多余逗号导致参数结构错误，检查并去掉即可，格式对所有 chat 模型通用。",
+"license": "CC BY-SA 4.0",
+"originalText": "Try this: This gives me: And it should work with all chat completion models. On further testing of your code, I have found the culprit: the comma at the end of the line: If you remove this, your error disappears."
+},
+"78089695": {
+"author": "emrhzc",
+"text": "优先把多条指令合并成一个 system 消息，减少消息数量、避免指令冲突，模型也更容易统一遵循。确实要分开时，按顺序放多条 system 消息，最后再放 user 消息，模型回复以 assistant 角色返回。合并更省 token，分开则便于单独调整。",
+"license": "CC BY-SA 4.0",
+"originalText": "you don't have to prompt 3 separate system prompts, instead you could just create a single one concatenating all 3 commands, but if you must, you can do it like: assistant is the role of ai, so the response will have a final element with the role of assistant. you can check it out here: https://platform.openai.com/docs/api-reference/making-requests"
+},
+"77310403": {
+"author": "Jeremy Fiel",
+"text": "微调文件必须采用对话聊天格式，每行一个 JSON 对象，包含 messages 数组，角色和内容成对出现。文件上传并处理完成后，再用返回的文件 ID 创建微调任务。格式不符会在校验阶段失败，所以提交前要先确认每行结构合法。",
+"license": "CC BY-SA 4.0",
+"originalText": "The conversation chat format is required to fine-tune After the file is processed, you can create a fine-tuning model."
+}
+}

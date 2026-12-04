@@ -1,0 +1,122 @@
+{
+"75804599": {
+"author": "Rok Benko",
+"text": "用与目标模型匹配的 BPE 分词器在本地把文本切成 token 再计数，不同模型对应不同编码，选错编码结果会偏。好处是发请求前就能判断是否超长、估算费用；代价是要维护编码与模型的映射，模型升级后需同步更新，且特殊消息格式的额外 token 要单独计入。",
+"license": "CC BY-SA 4.0",
+"originalText": "How do I count tokens before(!) I send an API request? As stated in the official OpenAI article : To further explore tokenization, you can use our interactive Tokenizer tool, which allows you to calculate the number of tokens and see how text is broken into tokens. Alternatively, if you'd like to tokenize text programmatically, use tiktoken as a fast BPE tokenizer specifically used for OpenAI models. How does a tokenizer work? A tokenizer can split the text string into a list of tokens, as stated in the official OpenAI example on counting tokens with tiktoken: tiktoken is a fast open-source tokenizer by OpenAI. Given a text string (e.g., ) and an encoding (e.g., ), a tokenizer can split the text string into a list of tokens (e.g., ). Splitting text strings into tokens is useful because GPT models see text in the form of tokens. Knowing how many tokens are in a text string can tell you: whether the string is too long for a text model to process and how much an OpenAI API call costs (as usage is priced by token). Which encodings does OpenAI use for its models? As of April 2024, tiktoken supports 2 encodings used by OpenAI models ( source 1 , source 2 ): Encoding name OpenAI models • "
+},
+"75740652": {
+"author": "Chris",
+"text": "常见是生成器里做了阻塞操作却用普通 def，事件循环被占住，数据攒到最后才发。应改成 async 生成器，阻塞调用放到线程池再 await；同时确认响应确实有换行分隔，客户端按行读取，否则看似没流。取舍是异步改造增加复杂度，但能真正逐块推送。",
+"license": "CC BY-SA 4.0",
+"originalText": "First, it wouldn't be a good practice to use a request for requesting data from the server. Instead, a request would be more suitable to your case scenario. In addition to that, you shouldn't be sending credentials, such as as part of the URL (i.e., using the query string ), but you should rather use and/or (using ). Please have a look at this answer for more details and examples on the concepts of headers and cookies, as well as the risks involved when using query parameters instead. Helpful posts around this topic can also be found here and here , as well as here , here and here . Second, if you are executing a blocking operation (i.e., blocking I/O-bound or CPU-bound tasks) inside the 's generator function, you should define the generator function with instead of , as, otherwise, the blocking operation, as well as the function that is used inside your generator, would blcok the event loop. As explained here , if the function for streaming the response body is a normal generator and not an one, FastAPI will use to run the iterator/generator in a separate thread that is then ed—see 's relevant source code . If you prefer using an generator, then make sure to execute any blocking o"
+},
+"76305207": {
+"author": "Graciela Carrillo",
+"text": "常见是把异步客户端当同步对象用，或实例化时传错参数类型，导致调用链不匹配。应使用异步客户端并在 async 函数里 await，复用同一实例而非每次新建。取舍是并发能提升吞吐，但要控制并发数并处理限流与超时。",
+"license": "CC BY-SA 4.0",
+"originalText": "For those landing here, the error here was probably the instantiation of the object. It has to be: Then you can use:"
+},
+"76137987": {
+"author": "Alexxino",
+"text": "后端用流式请求拿到增量块，通过 SSE 或 Socket.IO 逐块转发，避免等完整响应再返回。要点是保持连接、按块 flush、处理结束与错误事件；SSE 简单但单向，Socket.IO 双向但更重，需按场景取舍。",
+"license": "CC BY-SA 4.0",
+"originalText": "Finally solved it thanks to the help of @uzluisf ! Here's what I did: For more info, visit https://github.com/openai/openai-node/issues/18 Also managed to send chunks of message using Socket.IO events! Links to example code: Front-End Back-End"
+},
+"76284412": {
+"author": "varunsinghal",
+"text": "用生成器响应配合流式传输，LangChain 侧注册回调把每个 token 放进队列，路由从同一队列取出并 yield。关键是回调与请求生命周期绑定、及时结束生成器；流式降低首字延迟，但连接占用更久，需考虑并发与超时。",
+"license": "CC BY-SA 4.0",
+"originalText": "With the usage of and we can have a streaming response from flask API. In flask API, you may create a queue to register tokens through langchain's callback. You may tokens from the same queue in your flask route. In your langchain's add the above custom callback . For reference: https://python.langchain.com/en/latest/modules/callbacks/getting_started.html#creating-a-custom-handler https://flask.palletsprojects.com/en/2.3.x/patterns/streaming/#streaming-with-context"
+},
+"75884448": {
+"author": "Sarah",
+"text": "在封装层继承 AzureOpenAI 客户端，重写请求构造，把模型不支持的参数置空或剔除后再发。取舍是牺牲这些能力换取可用性，同时要按模型能力做参数白名单，避免升级模型后仍被误过滤，并保留日志便于排查。",
+"license": "CC BY-SA 4.0",
+"originalText": "So, I finally was able to fix it by creating an extension of AzureOpenai class and nullifying those arguments. Code that works is below: The answer was actually found in this link and it worked for me."
+},
+"79767548": {
+"author": "margusl",
+"text": "用支持流式渲染的组件配合异步机制，把模型调用放到非阻塞的 future 或异步任务里，边收 token 边更新输出。关键是别在主线程同步等待，否则整个会话卡住；流式提升体验，但要注意并发连接数和 API 限流。",
+"license": "CC BY-SA 4.0",
+"originalText": "You could check streaming markdown interface from , + . There's a complete example for this in 's Streaming and async APIs Vignette (2nd code block under Shiny example, at the time of writing) which also makes use of to avoid blocking other users & rest of the app. Here's a slightly modified version of that example for reference, for experiments we can use models from Github marketplace for free (API rate limits do apply) through . JustWorks(tm) as long as is able to get your GitHub personal access token, either from env. variable or from credential store; https://usethis.r-lib.org/articles/git-credentials.html for details."
+},
+"78670044": {
+"author": "Rasik",
+"text": "先看响应体或日志里是否藏着限流错误。OpenAI 按 TPM 限流，并发请求叠加后很容易超限，超限时接口可能返回空内容而非明确报错。排查时记录每次请求的 token 用量和返回状态，必要时加退避重试或串行化，别把并发当成无限吞吐。",
+"license": "CC BY-SA 4.0",
+"originalText": "The reason for the empty value on response was caused by Open Ai itself. I was getting the following error while making the API call, which I hadn't noticed at first. Rate limit reached for gpt-3.5-turbo in organization on tokens per min (TPM): Limit 60000, Used 57140, Requested 4647. Please try again in 1.787s. Visit platform.openai.com/account/rate-limits to learn more. Which means technically It won't allow concurrent operation."
+},
+"72711031": {
+"author": "Logical Nonsense",
+"text": "常见原因是输出缓冲：PHP 自身和 Web 服务器（如 nginx）都会缓冲响应，导致 curl 收到的分块被攒着一次性吐出。解决思路是关闭缓冲、逐块 flush，或在服务器配置里禁用 proxy buffering。填充空白字符只是绕过缓冲的土办法，不如直接改配置干净。",
+"license": "CC BY-SA 4.0",
+"originalText": "I ended up solving my problem. Hopefully my answer will help someone in the future. I made the following additions to my code. This simple logic makes what I inquired about work. The following curl_setopt should also be added. I personally added it on the line after CURLOPT_POSTFIELDS Alternatively instead of adding str_repeat(' ',1024*8) you can shut off buffering in your web servers config file, e.g.(nginx.conf)"
+},
+"78501938": {
+"author": "Towsif Ahamed Labib",
+"text": "流式输出中提前断开只是不再接收后续 token，已生成但未送达的 token 仍会计费，量小但高频调用会累积。想真正省钱应设置 max_tokens 上限，代价是响应被永久截断，即使该次回答本可更长。需在成本与输出完整性间权衡。",
+"license": "CC BY-SA 4.0",
+"originalText": "You are charged for all the tokens (words or parts of words) the API generates, even if you don't process them. So, breaking the loop early stops you from getting more output tokens as you're streaming but there would be some output tokens that'll be generated but didn't make it to your end, it doesn't stop you from being charged for those tokens (really insignificant amount of tokens, but depends on your use case and your API calling frequency). you can limit that using 'max_tokens', that'll save you from the cost, but in that case, you'll be forever stuck with the lower max_tokens response, even if that particular response is the desired one."
+},
+"76094865": {
+"author": "David Arenburg",
+"text": "OpenAI 使用私有分词器，自行复现难以完全一致，容易低估导致超限。更稳妥是调用官方提供的分词工具在本地计算，保证与计费口径一致。若追求性能可缓存结果，但不要用近似算法替代，否则预算和截断判断都会失准。",
+"license": "CC BY-SA 4.0",
+"originalText": "OpenAI has their own tokenizer so you probably won't be able to reproduce it. Instead, I would just recommend using their python API via the package First, install the package via the command line using: Then, in R"
+},
+"77606335": {
+"author": "Fred",
+"text": "生产环境常因构建或运行时对响应做了缓冲、压缩或缓存，导致流被攒成一次性返回。需在实现流的路由入口显式声明流式输出，禁用相关缓冲，并确认部署平台支持分块传输。取舍是牺牲部分缓存优化换取实时性。",
+"license": "CC BY-SA 4.0",
+"originalText": "I was able to make the streaming works for production builds adding: at the beginning of API route that is implementing the streaming. Source: https://github.com/vercel/next.js/discussions/48427#discussioncomment-5624604"
+},
+"76394246": {
+"author": "swiecki",
+"text": "Lambda 的 Python 运行时当时不支持流式响应，只有 Node.js 14.x 及以上托管运行时支持。要流式输出得换运行时或改用其他服务转发，否则只能等完整结果再返回，首字延迟高。",
+"license": "CC BY-SA 4.0",
+"originalText": "You are having trouble because python runtimes do not currently support streaming responses. From 4/7/2023 AWS announcement of streaming responses : Response streaming currently supports the Node.js 14.x and subsequent managed runtimes. As of 6/8/2023 this is still true."
+},
+"74904141": {
+"author": "cal ibra",
+"text": "后端用 SSE 逐块输出并关闭缓冲，前端用 EventSource 或读取流逐步解析增量文本。关键是服务端及时 flush、设置正确响应头，前端按事件拼接内容，避免一次性等待完整响应。",
+"license": "CC BY-SA 4.0",
+"originalText": "I found my way around it using the following code: I then used JavaScript to extract the text as such:"
+},
+"78766967": {
+"author": "av0000",
+"text": "服务端把响应包装成可读流并逐块返回，前端用 fetch 拿到响应体后通过流读取器逐段解析，再在 Pinia 的 action 里把增量写入 state。取舍在于流式更新频繁触发响应式，需控制刷新粒度，避免每块都引起组件重渲染。",
+"license": "CC BY-SA 4.0",
+"originalText": "For anyone running into this the solution has two parts: Creating and returning a Readable Updating your Pinia store to read the data stream For creating a Readable For updating your Pinia store to read the data stream (This is a bit tedious and I'm sure it can be optimized but I will forget about this answer in a bit and figure I should post before that)"
+},
+"78020356": {
+"author": "Bench Vue",
+"text": "先确认请求体格式与音频文件是否正确上传，检查鉴权头和环境变量里的密钥是否生效，再用 Postman 单独复现以排除代码封装问题。常见原因是 multipart 字段名或模型参数不匹配，逐项对照接口文档比盲目改代码更快。",
+"license": "CC BY-SA 4.0",
+"originalText": "This code will work Save as Check API by Postman Set environment variable for API KEY On Git Bash Install dependencies Run it Result"
+},
+"76887648": {
+"author": "FengZi",
+"text": "把系统提示、历史消息和当前提问按角色拼接后，用与模型匹配的分词器逐段编码并累加长度，而不是简单按字符数估算。注意每条消息还有固定格式开销，多轮对话需整体重算，取舍是精确度与每次请求的计算成本。",
+"license": "CC BY-SA 4.0",
+"originalText": "I got the answer from this code of Python . This is the code of Javascript, and the dependencies it needs are GPT-3-Encoder ."
+},
+"75529578": {
+"author": "PanDe",
+"text": "流中断通常是客户端连接超时或网络抖动导致，服务端任务并未停止。应改用轮询方式按任务 ID 查询状态，而不是依赖长连接推送。取舍在于轮询有延迟和额外请求开销，但胜在稳定可恢复；长连接实时性好却易受网络影响。关键是把监控与训练解耦，断线后凭任务标识重新拉取。",
+"license": "CC BY-SA 4.0",
+"originalText": "If you are facing issues in monitoring the OpenAI fine-tuning process, then you can have a look at the Python script @ OpenAI: Stream interrupted (client disconnected)"
+},
+"79573908": {
+"author": "Tiago Peres",
+"text": "占位符是模型输出中的结构化标记，需在拿到完整消息后统一解析替换。流式场景下不能边收边改，否则标记可能被截断，应等流结束再处理。用正则匹配占位模式映射为编号或链接，取舍是后处理增加一次遍历开销，但保证完整性；也可在提示词层约束格式减少清洗成本。",
+"license": "CC BY-SA 4.0",
+"originalText": "The approach I've used was to get the final message after streaming and then apply the following regex to replace the placeholders (like or ) with , , etc"
+},
+"77033536": {
+"author": "David Browne - Microsoft",
+"text": "常见原因是服务端在异步方法里同步阻塞等待，或响应缓冲未关闭，导致数据攒齐才一次性下发。应确保全程异步、及时刷新输出并禁用缓冲。取舍在于关闭缓冲提升实时性，但增加连接与序列化开销；若客户端也做缓冲，需两端配合才能看到逐块效果。",
+"license": "CC BY-SA 4.0",
+"originalText": "You're blocking the server thread. Instead eg Then running from powershell will display the incremental loading of the result."
+}
+}

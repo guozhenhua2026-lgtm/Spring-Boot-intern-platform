@@ -1,0 +1,65 @@
+server:
+  port: 8090
+
+spring:
+  application:
+    name: intern-platform
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: "${DB_URL:jdbc:mysql://localhost:3306/intern_platform?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true}"
+    username: "${DB_USERNAME:root}"
+    password: "${DB_PASSWORD:}"
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+  servlet:
+    multipart:
+      # 简历 PDF 扫出来常有几 MB，默认 1MB 会直接被 Tomcat 掐断
+      max-file-size: 10MB
+      max-request-size: 10MB
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+  global-config:
+    db-config:
+      id-type: auto
+
+# 业务配置
+app:
+  demo-data:
+    enabled: "${APP_DEMO_DATA_ENABLED:false}"
+  cors:
+    allowed-origins: "${CORS_ALLOWED_ORIGINS:http://localhost:5173}"
+  jwt:
+    secret: "${JWT_SECRET}"
+    expire-hours: 72
+  crawler:
+    # 采集开关：答辩演示建议设为 false，使用已导入的数据
+    enabled: false
+    max-pages: 2
+    interval-ms: 800
+    # 岗位巡检：每天 3:30 回源核对，把源站撤下的岗位自动下线
+    auto-sync: true
+
+# 大模型配置（OpenAI 兼容接口）
+# 默认关闭，不内置任何服务密钥
+llm:
+  enabled: "${LLM_ENABLED:false}"
+  base-url: "${LLM_BASE_URL:https://api.deepseek.com/v1}"
+  api-key: "${LLM_API_KEY:}"
+  model: "${LLM_MODEL:deepseek-chat}"
+  timeout-seconds: 20
+  stream-timeout-seconds: 60
+
+# 对话里的联网搜索
+search:
+  enabled: true
+  # 填了 key 就走搜索 API（稳定）；两家任选其一，都不填则解析搜索结果页（会被限流）
+  zhipu-key: ${ZHIPU_API_KEY:}
+  bocha-key: ${BOCHA_API_KEY:}
+
+logging:
+  level:
+    com.hou.intern: debug

@@ -1,0 +1,170 @@
+{
+"76771761": {
+"author": "Mikey A. Leonetti",
+"text": "服务上下文里嵌入模型没显式设为本地，仍走默认OpenAI；从磁盘加载索引时又没重设LLM预测器，引发二次报错。把索引设为全局并显式指定本地嵌入即可。取舍是本地化省成本保隐私，但配置项多易漏。",
+"license": "CC BY-SA 4.0",
+"originalText": "Turns out I had to set the embed_model to \"local\" on the ServiceContext. Also, when I was loading the vector index from disk I wasn't setting the llm predictor again which cause a secondary issue. So I decided to make the vector index a global variable. Here is my final code that works."
+},
+"76633836": {
+"author": "DMcC",
+"text": "它只按分隔符切分，chunk_size 是切分后单块的上限而非硬截断：若某段在下一个分隔符前已超过该值，仍会整段保留，因此实际块可能大于设定值。文本里没有匹配分隔符时根本不切。取舍在于保语义完整还是控长度，需要更严格长度控制时应换递归或按 token 切分的分割器。",
+"license": "CC BY-SA 4.0",
+"originalText": "CharacterTextSplitter will only split on separator (which is '\\n\\n' by default). chunk_size is the maximum chunk size that will be split if splitting is possible . If a string starts with n characters, has a separator, and has m more characters before the next separator then the first chunk size will be n if chunk_size < n + m + len(separator). Your example string has no matching separators so there's nothing to split on. Basically, it attempts to make chunks that are <= chunk_size, but will still produce chunks > chunk_size if the minimum size chunks that can be created are > chunk_size."
+},
+"76292501": {
+"author": "Nick ODell",
+"text": "关键是拿到索引名和建索引时用的嵌入模型，用同名同维度模型连接已有索引再查询，避免重复嵌入和写入。取舍在于必须保证嵌入模型一致，否则向量空间不匹配、结果失真；重建虽简单但费时费钱，复用更省但要维护元信息。",
+"license": "CC BY-SA 4.0",
+"originalText": "You need to access the existing index. In order to do this, you must know the name of the index, and what embeddings were used to create it. Documentation ."
+},
+"76067104": {
+"author": "David Shi",
+"text": "上下文长度设太大是主因，9999 会让显存暴涨，尤其 13b 模型。可换 7b、缩短上下文，并用 8bit 量化或 peft 类低秩微调降低占用。取舍是量化省显存但可能损精度，小模型更省但能力弱，需按硬件和效果平衡。",
+"license": "CC BY-SA 4.0",
+"originalText": "length is too long, 9999 will consume huge amount of GPU RAM, especially using 13b model. try 7b model. And try using something like peft/bitsandbytes to reduce GPU RAM usage. set load_in_8bit=True is a good start."
+},
+"76174236": {
+"author": "chekkal",
+"text": "它默认用内存型 DuckDB，进程结束即丢。要持久化需换 Chroma 等支持落盘的向量库，显式写入并在启动时判断存在则加载。注意嵌入由 OpenAI 生成，首次建库会计费，之后从库加载不再调用嵌入，省费用但需自己管理持久化。",
+"license": "CC BY-SA 4.0",
+"originalText": "By default VectorstoreIndexCreator use the vector database DuckDB which is transient a keeps data in memory. If you want to persist data you have to use Chromadb and you need explicitly persist the data and load it when needed (for example load data when the db exists otherwise persist it). for more details about chromadb see: chroma The llm used in your case openai is the one responsible for the creation of embbedings (i.e the vectors that will be stored in the vector database). So whenever you process you data and store it in the vector store you will incure charges in openai, if you load vector store from the db you want incurr charge from openai"
+},
+"78838421": {
+"author": "D.lola",
+"text": "Chroma 默认维度与嵌入模型输出不一致会报错，比如库限 768 而模型给 1028。可换 FAISS 等灵活维度的库，或显式配置集合维度对齐模型。取舍是换库改动小、兼容好，但要重新建索引；对齐维度则需确认模型输出，避免再次错配。",
+"license": "CC BY-SA 4.0",
+"originalText": "does not support large tokens of more than I suggest we change the vector base to FAISS because the chroma has issues with dimensionality which is not comparable with the embedding model, to be precise the database chromadb allows 768 while embedding model offers 1028. Here is the reviewed code"
+},
+"76866751": {
+"author": "Logan",
+"text": "直接传 llm 更简洁，service context 会检测并包装 LangChain 的 LLM 对象，但 agents、chat engines 等模块不会自动包装，需要手动处理。旧版 service context 写法容易出错，新版推荐直接传参，减少中间层带来的兼容问题。",
+"license": "CC BY-SA 4.0",
+"originalText": "The code you have written here is a little old/erroneous. But the main error is the service context setup with . You can just pass the llm in directly as a kwarg. Using the latest version (v0.7.22 at the time of writing) I would re-write your service context like so: Source: https://gpt-index.readthedocs.io/en/stable/core_modules/model_modules/llms/usage_custom.html#example-changing-the-underlying-llm For reference, if you pass in an llm from langchain like this, the service context detects this and wraps it with our langchain wrapper for you: This is useful to know, since other parts of llama-index (agents, chat engines, etc.) my expect an LLM object as the input, and won't wrap it for you."
+},
+"77178370": {
+"author": "Blue Cheese",
+"text": "把链类型换成 RetrievalQA，再引入 agent 和 tool 来判断是否命中知识库。命中时结果里 source_documents 有值，可据此返回原文；未命中时为空，就不返回来源。代价是多一层判断逻辑，但能避免无关问题也附带文档。",
+"license": "CC BY-SA 4.0",
+"originalText": "To solve this problem, I had to change the chain type to RetrievalQA and introduce agents and tools. if result accessed sources, it will have values for the key then source documents can be accessed through otherwise, when the query didn't need sources, will be empty."
+},
+"76670856": {
+"author": "simpleApp",
+"text": "默认召回 4 条，在 base.py 里写死。这样设计是为了控制成本，避免把所有向量都塞给模型。可以按场景改小或改大，改小省 token 但可能漏信息，改大召回全但费用和延迟上升，需要权衡。",
+"license": "CC BY-SA 4.0",
+"originalText": "In , search is setup to default 4, refer in ../langchain/chains/conversational_retrieval/base.py . That makes sense as you don't want to send all the vectors to LLM model(associated cost too). Based on the usecase, you can change the default to more manageable, using the following: with this change, you will get the result"
+},
+"76546004": {
+"author": "Rok Benko",
+"text": "微调只是让模型学到风格和领域语感，不能保证对具体事实给出准确答案，容易幻觉。RAG 从现有数据检索再回答，能给出精确事实。微调适合调风格、格式和指令遵循，两者定位不同，按需求取舍。",
+"license": "CC BY-SA 4.0",
+"originalText": "TL;DR: Use LlamaIndex or LangChain to get an exact answer (i.e., a fact) to a specific question from existing data sources. Why choose LlamaIndex or LangChain over fine-tuning a model? The answer is simple, but you couldn't answer it yourself because you were only looking at the costs. There are other aspects as well, not just costs. Take a look at the usability side of the question. Fine-tuning a model will give the model additional general knowledge, but the fine-tuned model will not give you an exact answer (i.e., a fact) to a specific question. People train an OpenAI model with some data, but when they ask it something related to the fine-tuning data, they are surprised that the model doesn't answer with the knowledge gained by fine-tuning. See an example explanation on the official OpenAI forum by @juan_olano : I fine-tuned a 70K-word book. My initial expectation was to have the desired QA, and at that point I didn’t know any better. But this fine-tuning showed me the limits of this approach. It just learned the style and stayed more or less within the corpus, but hallucinated a lot. Then I split the book into sentences and worked my way through embeddings, and now I have a ve"
+},
+"76897509": {
+"author": "Anastasiia Iurshina",
+"text": "官方链没有直接暴露过滤参数，常见做法是继承并扩展用到的检索类和链类，在调用时把 filter 透传给向量库。代价是要改源码、耦合内部实现，升级时需同步维护，优雅方案是自定义 retriever 封装过滤逻辑。",
+"license": "CC BY-SA 4.0",
+"originalText": "I ended up extending both classes I used to pass the filter: If anyone has a more elegant solution, please share."
+},
+"77759685": {
+"author": "Johannes Fahrenkrug",
+"text": "LCEL每一步都返回字典，可在链中不断用赋值步骤往字典加键：先加压缩后的检索结果，再把源文档拼成上下文字符串，最后加模型输出。这样链的返回值里既有回答也有源文档，代价是步骤变多、链路更长。",
+"license": "CC BY-SA 4.0",
+"originalText": "This works well for me: It's called like this: The way that helped me understand how to do it was this: You initially pass a dictionary into the chain (in my case with the keys and ). Every time you use , you can ADD stuff to that dictionary and then pass that on to the next step. always RETURNS a dictionary. This is what happens in my code example: We use to add a new key to the dictionary. Its value is the result of calling the function (defined elsewhere) that builds and returns a condenser chain. Its condensed result is passed into our retriever (also defined elsewhere). We use to add a new key to the dictionary. Its value is the result of calling a method (defined elsewhere) that combines the source_documents into a single context string. We use to add a new key to the dictionary. Its value is the result of calling , which is defined as . We use one more time to add a new key to the dictionary. Its value is the result of actually calling the llm with the messages from our prompt. The chain returns a dictionary with all the keys we've added along the way. The key contains the LLM's response as an , and the key contains the source documents. I'm sure this can be done in a more c"
+},
+"28305159": {
+"author": "andrusieczko",
+"text": "不建议。组件应保持隔离，不应知道store的存在，直接在组件里查模型是反模式。更稳妥的做法是由控制器把需要的变量显式传给模板，只在真正需要的组件里传。全局注入看似省事，但会让组件耦合变重、复用和测试变难。",
+"license": "CC BY-SA 3.0",
+"originalText": "IMHO injecting into components is not the best idea... By design, components should be isolated and shouldn't have any knowledge about the . In the doc you've given, it's written: In general, looking up models directly in a component is an anti-pattern, and you should prefer to pass in any model you need in the template that included the component. However, if you really need it for some reason, then why not just to pass the variable to the component? Then, you can pass the from your controller only in the components where you really need that. Injecting the in all your components will most likely lead you to the bad design (although it seems tempting at first)."
+},
+"79917285": {
+"author": "Whisperer_Loud",
+"text": "先看 OCR 质量，噪声文本会拉低嵌入质量，需清洗；再改固定切分为按章节段落切并保留元数据；检索上从纯向量改为关键词加向量混合并加重排；把 OCR 和嵌入放到离线预处理以降低查询延迟。多数问题出在流水线而非模型本身。",
+"license": "CC BY-SA 4.0",
+"originalText": "I did some research on it, and here is the answer in case someone else have the same question. I think it mostly comes down to a few things. First is OCR. If the text is noisy (broken words, weird spacing, tables messed up), it really hurts embedding quality, so retrieval becomes inconsistent. Cleaning the OCR output helped a lot. Second is chunking. Splitting by fixed size didn’t work well for me. Switching to more structure-based chunks (sections/paragraphs) made results much more stable. Keeping some metadata also helped. Third is retrieval. Embeddings-only search started to fall apart as the dataset grew. Adding keyword search + a reranking step improved things quite a bit. For latency, the biggest win was moving OCR + embedding to offline processing instead of doing it at query time. So overall something like: OCR → cleanup → better chunking → hybrid retrieval → rerank seems to work much better. From what I’ve seen, this is also how a lot of production setups are built (including some on-prem tools like Doc2Me AI, ABBYY, etc. ), so it’s probably more of a pipeline issue than a model issue."
+},
+"78322637": {
+"author": "sauerburger",
+"text": "在检索器与提示词之间挂回调或中间节点，打印检索器输出到提示词的状态，即可看到实际拼入的文档片段。也可用调试模式追踪整条链的中间结果。注意打印内容可能含敏感数据，线上需脱敏并控制日志量。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can tap into langchains with a and print the state passed from the retriever to the prompt"
+},
+"78481278": {
+"author": "KLGR123",
+"text": "LangChain 的 HTML 切分器多在元素级切分并附加标题元数据，但只保留文本，丢掉标签结构和属性，做网页自动化时上下文不全。需要完整 HTML 时应选保留从根到当前节点结构、超长属性截断的专用切块方案，再按 token 上限合并。",
+"license": "CC BY-SA 4.0",
+"originalText": "check this super amazing HTML chunking package :package: Our HTML chunking algorithm operates through a well-structured process that involves several key stages, each tailored to efficiently chunk and merge HTML content while adhering to a token limit. This approach is highly suitable for scenarios where token limitations are critical, and the need for accurate HTML parsing is paramount, especially in tasks like web automation or navigation where HTML content serves as input. For those of you who are interested in this, here's a demo The output should consists of several HTML chunks, where each chunk contains valid HTML code with preserved structure and attributes (from root node all the way down to current node), and any excessively long attributes are truncated to the specified length. Check out the html_chunking PYPI page and our Github page for more example DEMO!! For those who are investigating the BEST way of chunking HTML for web automation or any other web agent tasks, you should definitely try !! LangChain (HTMLHeaderTextSplitter & HTMLSectionSplitter) and LlamaIndex (HTMLNodeParser) split text at the element level and add metadata for each header relevant to the chunk. Ho"
+},
+"79701508": {
+"author": "InsertCheesyLine",
+"text": "可在文档数量变化时整体失效缓存重建，简单但成本高。更细的做法是给文档打分类元数据，只重建受影响类别的缓存；更新频繁就定时重建，稀疏则倾向短过期时间，用偶尔未命中换掉重建开销，按更新频率权衡。",
+"license": "CC BY-SA 4.0",
+"originalText": "Here is a very naive approach to such a scenario. Our assumptions are: Your vector store initially contains N documents and any queries to which relevant context exists is cached. When the vector store is updated (i.e count of documents change) you want the cached items to be updated. To use the cache Considerations: If you are worried about performance and potentially the cost of re-generating the cache you can consider the frequency at which new information is likely to be added. If it is far and between it could be better to expire cache often rather than pay the cost to re-create cache that might not be re-used. If the updates are more often, you could make it a scheduled process. Alternatively you can add more metadata for each document and re-create only those cache that fall under such category."
+},
+"72797516": {
+"author": "CAPSLOCK",
+"text": "可直接用 FAISS 在张量上建索引，默认 L2 距离，避免手动分块带来的拼接和内存峰值。取舍是索引构建需额外内存，且距离度量要按业务选内积或余弦，否则结果偏差。",
+"license": "CC BY-SA 4.0",
+"originalText": "Did you check the FAISS documentation ? If what you need is the L2 norm ( uses as default parameter) then it is quite straightforward. Code below is an adaptation of the FAISS docs to your example:"
+},
+"60427951": {
+"author": "justin kwan",
+"text": "先把词转成音素表示（如 IPA），再在音素序列上做编辑距离或相似度计算，得到发音得分；拼写相近可另用字符级相似度加权融合。注意多音词和口音差异，需词典兜底。这样比直接字符串匹配更能捕捉同音异形词。",
+"license": "CC BY-SA 4.0",
+"originalText": "I think you are referring to something like an API that could first convert word into IPA symbols (a form of phonetic notation) and you then compare the IPA symbols. Check this out : [ https://github.com/mphilli/English-to-IPA][1] Example is founded from the above github link."
+},
+"76404464": {
+"author": "Jeffox",
+"text": "HNSWLib 把索引文件落在项目目录或进程内存，Vercel 无持久磁盘且实例会回收，重启即丢。生产应换托管向量库或对象存储持久化，本地文件只适合开发验证。",
+"license": "CC BY-SA 4.0",
+"originalText": "HNSWLib store data in the server where the project is host. So if you host your server into vercel then your vector store is running in memory in vercel server. You can test this logic if true when you execute which will generate vector files inside your project directory."
+},
+"76288582": {
+"author": "Vivek",
+"text": "用生成器 yield 逐段产出，配合 StreamingResponse 或 SSE 把分块推给客户端，降低首字延迟。注意异常要在流内捕获，连接中断需清理生成器，避免资源泄漏。",
+"license": "CC BY-SA 4.0",
+"originalText": "For a quick fix, I did a quick hack using yield function of python and tagged it along with of FastAPI, changed my code as follows"
+},
+"78546836": {
+"author": "Jaya Shankar G S",
+"text": "导入时把解析模式设为 JSON，让索引器识别嵌套字段，再在索引定义里标记 searchable、filterable、retrievable。取舍是可检索字段越多索引越大、写入越慢，应按查询需求精简。",
+"license": "CC BY-SA 4.0",
+"originalText": "Import data and with index definition both way you can do. In portal, after you clicking on import data you will get an option connect to your data there you need to configure parsing mode as json. then you will get the correct fields. Here you can remove whichever field you don't want. Another method is create index with custom definition like below. next configure indexer like below. After saving reset and run the indexer."
+},
+"79210867": {
+"author": "amit panda",
+"text": "持久化时把向量和元数据写成 parquet 到指定路径，加载时用同一路径重建 VectorStore 即可复用，无需重新嵌入。注意路径要稳定可写，模型和维度需与保存时一致，否则检索失真。",
+"license": "CC BY-SA 4.0",
+"originalText": "Save the Vectors Load the Saved parquet file *Note: PERSIST_PATH is the path where you would like to save the file and load it. Refer: https://python.langchain.com/docs/integrations/vectorstores/sklearn/ *"
+},
+"79117479": {
+"author": "Suresh Chikkam",
+"text": "常见原因是把同一文档多个分块的嵌入拼接成一个向量再写入，维度翻倍导致与索引字段不符。分块技能应逐块处理，每块只输出一个向量，索引器把每个分块的嵌入映射到字段的独立实例，而不是合并。",
+"license": "CC BY-SA 4.0",
+"originalText": "What could be causing this dimension mismatch specifically when I attempt to index the chunked embeddings? If multiple chunked embeddings (e.g., 1536-dimension vectors) are concatenated unintentionally before being passed into the indexer, the resulting vector could become too large (e.g., 3072 for two concatenated vectors). This happens if the chunking process produces multiple embeddings per document, and these embeddings are concatenated instead of handled individually. Check that the skill operates on one chunk at a time and outputs a single vector for each chunk. Avoid concatenating multiple embeddings from different chunks. Set up an indexer should map each chunk's embedding to a separate instance of the field. Reference: Generate embeddings Chunk documents in vector search Azure AI Search as a vector database for OpenAI embeddings"
+},
+"79288202": {
+"author": "Liqs",
+"text": "不是 bug。FLAT 是暴力检索结构，本身不做倒排或近似索引，建索引时不会写入索引条目，查询时全量扫描向量。要真正建立索引应选 IVF、HNSW 等类型；官方文档未说明这点，容易让人误判。",
+"license": "CC BY-SA 4.0",
+"originalText": "This is just because the FLAT index is a brute-force operation and no indexing is performed, this is expected according to the maintainers. However it is pretty poor UX that this isnt documented."
+},
+"77839844": {
+"author": "Maxl Gemeinderat",
+"text": "链内部按固定键名填充提示词，默认要求 context 和 question。若把 question 写成 query，调用时找不到对应键就抛 KeyError。变量名必须与链期望的输入键一致，自定义提示词时尤其要核对。",
+"license": "CC BY-SA 4.0",
+"originalText": "Found a way to solve the issue posted here in this discussion: https://github.com/langchain-ai/langchain/discussions/11542#discussioncomment-8184412 Here the answer if the webpage changes: So got it working but figured out a weird behaviour. My prompt & code looks as follows and it works: The weird behaviour is happening in naming the Prompt input variables. It is only working if the input_variable pair is \"context\" and \"question\". Before (when it did not work), \"{question}\" was named \"{query}\" in the Prompt and when calling the RetrievalQA chain with it gave me a \"Key Error {query}\". After renaming it to \"question\" the code runs through."
+},
+"76813867": {
+"author": "Cehao Yang",
+"text": "不是只在检索不到时才调用。它每次都会先用 LLM 重写问题，再检索向量库，最后用 LLM 基于检索结果生成回答，本质是带对话历史的 RetrievalQA。想判断调用时机，可在 LLM 回调或包装层打点，观察重写和生成两次调用。",
+"license": "CC BY-SA 4.0",
+"originalText": "\"Based on what I understand from ConversationalRetrievalChain, when asked a question, it will first query the FAISS vector db, then, if it can't find anything matching, it will go to OpenAI to answer that question.\" This part is not correct. Each time ConversationalRetrievalChain receives your query in conversation, it will rephrase the question, and retrieves documents from your vector store(It is FAISS in your case), and returns answers generated by LLMs(It is OpenAI in your case). Meaning that ConversationalRetrievalChain is the conversation version of RetrievalQA."
+},
+"76874633": {
+"author": "ZKS",
+"text": "先做文本分块，减小单次检索和上下文规模；再用 ContextualCompressionRetriever 压缩召回内容，降低送入 LLM 的 token。缓存可放在加载解析和检索结果层，避免重复计算。取舍是分块过细会丢上下文，压缩过狠可能漏信息。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can try multiple options. RetrievalQA ContextualCompressionRetriever You can also try splitting the data in chucks (you can search for text splitter in langchain). Here you can chuck the data to improve the retrieval."
+}
+}

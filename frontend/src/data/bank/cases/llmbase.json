@@ -1,0 +1,416 @@
+{
+"63312859": {
+"author": "cronoik",
+"text": "加载时可通过 from_pretrained 的 cache_dir 参数单次指定；想全局生效则在导入库前设置 HF_HOME 环境变量，旧版本用 TRANSFORMERS_CACHE，新版已弃用并提示迁移。参数方式灵活但每次都要传，环境变量一劳永逸却要求导入前设置，顺序错了不生效。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can specify the cache directory whenever you load a model with .from_pretrained by setting the parameter . You can also set a default location by exporting an environment variable HF_HOME each time before you use the library (i.e. before importing it!). Python example: bash example: windows example: Google Colab example (export via works fine but not the bash variant. An alternative are the magic commands): transformers <v4.0.0 Use the variable TRANSFORMERS_CACHE instead of HF_HOME . You can also use it in v4.0.0 <= transformers <= v5.0.0 but starting from v4.36.0 you will see the following warning: FutureWarning: Using is deprecated and will be removed in v5 of Transformers. Use instead."
+},
+"61798573": {
+"author": "dennlinger",
+"text": "默认在用户主目录的缓存文件夹下，随版本变化过位置，新版子目录按模型路径命名而非哈希。缓存按模型标识分目录存放权重和配置，pipeline 只是转发到具体模型。了解位置便于清理磁盘、离线复用和排查加载问题，但依赖默认路径会让迁移环境时找不到缓存。",
+"license": "CC BY-SA 4.0",
+"originalText": "Update 2023-05-02: The cache location has changed again, and is now , as reported by @Victor Yan. Notably, the sub folders in the directory are also named similar to the cloned model path, instead of having a SHA hash, as in previous versions. Update 2021-03-11: The cache location has now changed, and is located in , as it is also detailed in the answer by @victorx. This post should shed some light on it (plus some investigation of my own, since it is already a bit older). As mentioned, the default location in a Linux system is (I'm using transformers v 2.7, currently, but it is unlikely to change anytime soon.). The cryptic folder names in this directory seemingly correspond to the Amazon S3 hashes. Also note that the pipeline tasks are just a \"rerouting\" to other models. To know which one you are currently loading, see here . For your specific model, actually utilizes a model."
+},
+"62691279": {
+"author": "Alec Segal",
+"text": "该警告源于 fork 后多进程分词可能死锁，需显式声明并行开关。可在启动脚本前设置环境变量为 true 或 false，也可在 Python 代码里导入分词器前赋值。设为 false 最安全但损失多核分词速度，设为 true 则要确保不在 fork 后使用，取舍在性能与稳定性。",
+"license": "CC BY-SA 4.0",
+"originalText": "Set the environment variable to the string either by in your shell or by: in the Python script"
+},
+"69609401": {
+"author": "Jacobo Azcona",
+"text": "警告是因为生成时未指定填充 token，库自动回退到结束 token。解决是在生成配置或单次 generate 调用中显式传入 pad_token_id，通常取分词器的 pad 或 eos。显式设置能避免警告并让批量生成行为可控，但若填充与结束共用同一 id，可能影响变长批次的生成质量。",
+"license": "CC BY-SA 4.0",
+"originalText": "The warning comes for any text generation task done by HuggingFace. This is explained here , and you can see the code here . Avoid that warning by manually setting the (e.g., to match the tokenizer or the ). Set the in the with: Alternatively, if you only need to make a single call to generate: When you call just change it to"
+},
+"61708486": {
+"author": "dennlinger",
+"text": "encode 只返回 token id 序列；encode_plus 额外返回 attention mask、token_type_ids 等结构信息。句对任务中模型需要 mask 区分两段文本，缺少这些字段会导致输入语义错位，因此通常选 encode_plus。代价是输出更重，单句场景用 encode 更轻量。",
+"license": "CC BY-SA 4.0",
+"originalText": "The main difference is stemming from the additional information that is providing. If you read the documentation on the respective functions, then there is a slight difference for : Converts a string in a sequence of ids (integer), using the tokenizer and vocabulary. Same as doing . and the description of : Returns a dictionary containing the encoded sequence or sequence pair and additional information : the mask for sequence classification and the overflowing elements if a is specified. Depending on your specified model and input sentence, the difference lies in the additionally encoded information, specifically the input mask. Since you are feeding in two sentences at a time, BERT (and likely other model variants), expect some form of masking, which allows the model to discern between the two sequences, see here . Since is providing this information, but isn't , you get different output results."
+},
+"65431837": {
+"author": "Miguel Trejo",
+"text": "v4 起 SentencePiece 不再是必装依赖，依赖它的慢分词器在标准安装下不可用。需要把 sentencepiece 作为额外依赖单独安装，或重装带该 extra 的 transformers。取舍是快速分词器依赖 tokenizers 库、速度更快，慢分词器兼容性更好但需额外依赖。",
+"license": "CC BY-SA 4.0",
+"originalText": "According to Transformers release , was removed as a required dependency. This means that \"The tokenizers that depend on the SentencePiece library will not be available with a standard transformers installation\" including the . However, can be installed as an extra dependency or if you have transformers already installed."
+},
+"69087044": {
+"author": "Timbus Calin",
+"text": "需让 Trainer 在每轮评估后拿到指标，因此要开启按步或按轮评估，并把评估策略设为按轮；再自定义回调继承 TrainerCallback，在 on_evaluate 里读取 metrics 判断是否连续多轮未提升，决定是否停止训练。取舍是评估越频繁早停越灵敏但训练变慢，指标选择也要与任务目标一致。",
+"license": "CC BY-SA 4.0",
+"originalText": "There are a couple of modifications you need to perform, prior to correctly using the . You need to: Use ( requires this to be ). = or instead of . (evaluate the metrics after ). In your : Of course, when you use , for example it can be a function like: The return of the should be a dictionary and you can access whatever metric you want/compute inside the function and return. Note: In newer version, the usage of is recommended (see ) instead of plain string, the latter being soon subject to deprecation."
+},
+"64550503": {
+"author": "Ashwin Geet D&#39;Sa",
+"text": "只保存词表文件仅含 BPE token 列表，丢失了分词器的配置、特殊 token 和预处理规则，重新加载时行为可能不一致。完整保存应调用 save_pretrained 输出整个目录，包含词表与配置文件，之后用 from_pretrained 按路径加载即可还原。取舍是完整保存占空间稍大，但可复现性更好。",
+"license": "CC BY-SA 4.0",
+"originalText": ", saves only the vocabulary file of the tokenizer (List of BPE tokens). To save the entire tokenizer, you should use Thus, as follows: Edit: for some unknown reason: instead of using works."
+},
+"72108945": {
+"author": "KurtMica",
+"text": "用 save_pretrained 把模型权重和配置写入指定目录，tokenizer 也一并保存；重新加载时用 from_pretrained 传入该本地路径即可，无需联网。取舍是保存完整权重占空间大，若只做推理可考虑只存必要文件；路径要固定，避免加载到缓存中的旧版本。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can use the method : Or alternatively, the method : Then, when reloading your model, specify the path you saved to:"
+},
+"67849833": {
+"author": "user6110729",
+"text": "在调用 pipeline 时传入 truncation 参数，让分词阶段把超长输入截到模型最大长度；若仍不生效，检查 tokenizer 是否按正确方式加载，确保其配置里带有截断相关设置。取舍是截断会丢失尾部信息，对长文档任务应改用分块或滑动窗口，而不是简单截断。",
+"license": "CC BY-SA 4.0",
+"originalText": "this way should work: if it doesn't try to load tokenizer as:"
+},
+"62317723": {
+"author": "David Waterworth",
+"text": "fast tokenizer 的编码结果提供子词到原始词的映射，原始词由预分词阶段决定，通常按空白切分。若预分词有额外规则（如按驼峰切分），需依赖该映射而非假设空白分隔，否则还原会错位。取舍是映射更准但依赖 tokenizer 实现细节。",
+"license": "CC BY-SA 4.0",
+"originalText": "If you use the fast tokenizers, i.e. the rust backed versions from the library the encoding contains a method that can be used to map sub-words back to their original word. What constitutes a vs a depends on the tokenizer, a word is something generated by the pre-tokenization stage, i.e. split by whitespace, a subword is generated by the actual model ( or for example). The code below should work in general, even if the pre-tokenization performs additional splitting. For example I created my own custom step that splits based on PascalCase - the here are and , the accepted answer wont work in this case since it assumes words are whitespace delimited."
+},
+"70060847": {
+"author": "Jay",
+"text": "prompt 与 completion 共享 token 上限，需先按 token 与词的比例估算可容纳字数，预留安全余量。把长文本切成多块分别摘要，再合并各块摘要。取舍是分块会丢失跨块上下文，但能保证不超限且可处理任意长文本。",
+"license": "CC BY-SA 4.0",
+"originalText": "I faced the same problem. Here is the strategy I used to send text that is much, much longer than OpenAIs GPT3 token limit. Depending on the model (Davinci, Curie, etc.) used, requests can use up to 4097 tokens shared between prompt and completion. Prompt being the input you send to OpenAI, i.e. your \"command\", e.g. \"Summarize the following text\" plus the text itself Completion being the response, i.e. the entire summary of your text If your prompt is 4000 tokens, your completion can be 97 tokens at most. For more information on OpenAI tokens and how to count them, see here. To ensure that we don’t exceed the maximum length limit for prompt plus completion, we need to ensure that prompt (i.e. your text) and completion (i.e. the summary) put together always fits into the 4097 token boundary. For that reason we split the entire text into multiple text chunks, summarize each chunk independently and finally merge all summarized chunks using a simple function. Maximum Number of Words - Token-to-Word Conversion OpenAI has a fixed limit on the number of tokens. However, a token is not the same as a word. Hence, we first need to calculate the maximum number of words we can send to OpenAI. "
+},
+"64156202": {
+"author": "Ashwin Geet D&#39;Sa",
+"text": "一是直接用 BertForSequenceClassification，它在 768 维输出上接线性分类层并支持 labels；二是自定义模块，加载预训练权重后自行叠加层。取舍是专用类开箱即用，自定义模块更灵活但需自己管理损失与输出。",
+"license": "CC BY-SA 4.0",
+"originalText": "There are two ways to do it: Since you are looking to fine-tune the model for a downstream task similar to classification, you can directly use: class. Performs fine-tuning of logistic regression layer on the output dimension of 768. Alternatively, you can define a custom module, that created a bert model based on the pre-trained weights and adds layers on top of it."
+},
+"59760328": {
+"author": "Bram Vanroy",
+"text": "barrier 是全局同步点：先到的进程会阻塞在当前位置，直到所有进程都到达各自的 barrier 才一起放行。所以 rank 1、2、3 会停住，rank 0 继续预处理并缓存数据，等它也到达 barrier 后全部解除阻塞，其余进程再读取 rank 0 准备好的数据。注意各进程不必进入同一分支，只要都碰到 barrier 即可。",
+"license": "CC BY-SA 4.0",
+"originalText": "First you need to understand the ranks. To be brief: in a multiprocessing context we typically assume that rank 0 is the first process or base process. The other processes are then ranked differently, e.g. 1, 2, 3, totalling four processes in total. Some operations are not necessary to be done in parallel or you just need one process to do some preprocessing or caching so that the other processes can use that data. In your example, if the first if statement is entered by the non-base processes (rank 1, 2, 3), they will block (or \"wait\") because they run into the barrier. They wait there, because blocks until all processes have reached a barrier, but the base process has not reached a barrier yet. So at this point the non-base processes (1, 2, 3) are blocked, but the base process (0) continues. The base process will do some operations (preprocess and cache data, in this case) until it reaches the second if-statement. There, the base process will run into a barrier. At this point, all processes have stopped at a barrier, meaning that all current barriers can be lifted and all processes can continue. Because the base process prepared the data, the other processes can now use that data"
+},
+"77237818": {
+"author": "cookiemonster",
+"text": "关键是避免先在 CPU 上完整实例化再搬运，否则 CPU 内存会先爆。可在加载时启用低内存加载方式，让权重分片直接落到目标设备，并显式指定设备映射。这样模型不经过完整的 CPU 副本，适合显存大于模型、CPU 内存小于模型的场景，代价是加载逻辑更依赖库的实现细节。",
+"license": "CC BY-SA 4.0",
+"originalText": "I'm answering my own question. Hugging Face (add via ) could be helpful in moving the model to GPU before it's fully loaded in CPU. It's useful when: GPU memory > model size > CPU memory Also specify :"
+},
+"75459172": {
+"author": "dcruiz01",
+"text": "加载时指定设备映射为自动，库会按 GPU、CPU 内存、磁盘的优先级把模型各层拆分到可用硬件上，实现模型并行推理。前提是环境能识别到 CUDA 和多张卡，可用命令行确认。取舍是自动切分省事，但跨设备传输会带来额外开销，层划分不均衡时推理速度受影响。",
+"license": "CC BY-SA 4.0",
+"originalText": "When you load the model using , you need to specify which device you want to load the model to. Thus, add the following argument, and the transformers library will take care of the rest: Passing \"auto\" here will automatically split the model across your hardware in the following priority order: GPU(s) > CPU (RAM) > Disk. Of course, this answer assumes you have cuda installed and your environment can see the available GPUs. Running from a command-line will confirm this. Please report back if you run into further issues."
+},
+"77159136": {
+"author": "KLaz",
+"text": "pipeline 默认逐条处理，GPU 利用率低。可传入 Dataset 并设置 batch_size，让数据成组推理。最佳批大小需根据显存和任务实验确定，过大会 OOM，过小则利用率不足。批处理不改变模型逻辑，只是提高吞吐。",
+"license": "CC BY-SA 4.0",
+"originalText": "I think you can ignore this message. I found it being reported on different websites this year, but if I get it correctly, this Github issue on the Huggingface transformers ( https://github.com/huggingface/transformers/issues/22387 ) shows that the warning can be safely ignored. In addition, batching or using might not remove the warning or automatically use the resources in the best way. You can do in here ( https://github.com/huggingface/transformers/blob/main/src/transformers/pipelines/base.py#L1100 ) to ignore the warning, as explained by Martin Weyssow above. How can I modify my code to batch my data and use parallel computing to make better use of my GPU resources: You can add batching like this: and most importantly, you can experiment with the batch size that will result to the highest GPU usage possible on your device and particular task. Huggingface provides here some rules to help users figure out how to batch: https://huggingface.co/docs/transformers/main_classes/pipelines#pipeline-batching . Making the best resource/GPU usage possible might take some experimentation and it depends on the use case you work on every time. What does this warning mean, and why should I use"
+},
+"76707715": {
+"author": "Taxi1729",
+"text": "大模型分片体积很大，下载耗时可能十几分钟以上，进度条在首轮迭代前只是估算，看起来像没动静。只要网络连接正常，耐心等待即可，并非卡死。可观察磁盘写入或网络流量确认仍在下载。",
+"license": "CC BY-SA 4.0",
+"originalText": "I think it's not stuck. These are just very large models that take a while to download. only estimates after the first iteration, so it just looks like nothing is happening. I'm currently downloading the smallest version of LLama2 (7B parameters) and it's downloading two shards. The first took over 17 minutes to complete and I have reasonably fast internet connection."
+},
+"76459034": {
+"author": "alvas",
+"text": "先加载原始基座模型，再用 PEFT 库把 LoRA 权重合并或挂载上去。需要足够显存的 GPU，小显存可配合量化加载。关键是基座模型版本与微调时一致，否则权重对不上。推理和训练流程可参考官方示例。",
+"license": "CC BY-SA 4.0",
+"originalText": "To load a fine-tuned peft/lora model, take a look at the guanco example, https://stackoverflow.com/a/76372390/610569 You will need an A10g GPU runtime minimally to load the model properly. For more details see https://github.com/artidoro/qlora#tutorials-and-demonstrations Inference notebook: https://colab.research.google.com/drive/1ge2F1QSK8Q7h0hn3YKuBCOAS0bK8E0wf?usp=sharing Training notebook: https://colab.research.google.com/drive/1VoYNfYDKcKRQRor98Zbf2-9VQTtGJ24k?usp=sharing"
+},
+"62525680": {
+"author": "Shaina Raza",
+"text": "Trainer 目前不能只存最优模型，但可设置 save_total_limit 限制检查点数量，并开启 load_best_model_at_end，配合 evaluation_strategy 按评估指标保留最佳权重。这样既控制磁盘占用，又能在训练结束后恢复最优参数。",
+"license": "CC BY-SA 4.0",
+"originalText": "You may try the following parameters from trainer in the huggingface There may be better ways to avoid too many checkpoints and selecting the best model. So far you can not save only the best model, but you check when the evaluation yields better results than the previous one."
+},
+"61134275": {
+"author": "dennlinger",
+"text": "BPE 把分词当作受限优化：给定最大词表规模，尽量保留完整词，不够时退化为更小单元。RoBERTa 用字节级 BPE，把文本先映射到字节再合并，词表更小且不会出现未登录字符，任何输入都能表示；代价是序列可能变长、切分更碎，语义单元不如词级直观。",
+"license": "CC BY-SA 4.0",
+"originalText": "This question is extremely broad, so I'm trying to give an answer that focuses on the main problem at hand. If you feel the need to have other questions answered, please open another question focusing on one question at a time , see the [help/on-topic] rules for Stackoverflow. Essentially, as you've correctly identified, BPE is central to any tokenization in modern deep networks. I highly recommend you to read the original BPE paper by Sennrich et al. , in which they also highlight a bit more of the history of BPEs. In any case, the tokenizers for any of the huggingface models are pretrained, meaning that they are usually generated from the training set of the algorithm beforehand. Common implementations such as SentencePiece also give a bit better understanding of it, but essentially the task is framed as a constrained optimization problem, where you specify a maximum number of allowed vocabulary words (the constraint), and the algorithm tries to then keep as many words intact without exceeding . if there are not enough words to cover the whole vocabulary, smaller units are used to approximate the vocabulary, which results in the splits observed in the example you gave. RoBERTa us"
+},
+"75549632": {
+"author": "Xinzhe Li",
+"text": "前者面向编码器-解码器结构，如 T5、BART，输入整段后由解码器生成输出，适合翻译、摘要等序列到序列任务；后者面向自回归解码器结构，如各代 GPT，只能看左侧上下文逐个预测下一个词。选择取决于任务是否需要独立编码输入以及生成时能否利用完整输入。",
+"license": "CC BY-SA 4.0",
+"originalText": "Intuitively, is used for language models with encoder-decoder architecture , like T5 and BART, while is used for auto-regressive language models like all the GPT models. These two classes are conceptual APIs to automatically infer a specific model class for the two types of models, e.g., using . For example, You can see the source code for all the inference models. ( and )"
+},
+"68461204": {
+"author": "Ashwin Geet D&#39;Sa",
+"text": "本质都是更新权重，区别在术语和目的：在大规模通用语料上训练叫预训练，适配特定任务或数据集叫微调。若目标数据来自特定领域且有无标注文本，可先做 MLM 或 MLM+NSP 的无监督适配，再在目标任务上微调；语料很大时有人仍称这一步为预训练，边界并不严格。",
+"license": "CC BY-SA 4.0",
+"originalText": "The answer is a mere difference in the terminology used. When the model is trained on a large generic corpus, it is called 'pre-training'. When it is adapted to a particular task or dataset it is called as 'fine-tuning'. Technically speaking, in either cases ('pre-training' or 'fine-tuning'), there are updates to the model weights. For example, usually, you can just take the pre-trained model and then fine-tune it for a specific task (such as classification, question-answering, etc.). However, if you find that the target dataset is from a specific domain, and you have a few unlabled data that might help the model to adapt to the particular domain, then you can do a MLM or MLM+NSP 'fine-tuning' (unsupervised learning) (some researchers do call this as 'pre-training' especially when a huge corpus is used to train the model), followed by using the target corpus with target task fine-tuning."
+},
+"71581197": {
+"author": "dennlinger",
+"text": "Trainer 默认不自己算损失，而是读取模型输出中的 loss 字段，由模型前向时根据任务头计算。因此实际损失取决于模型配置：分类任务通常是交叉熵，标签数和标签形式会影响计算方式。若要自定义，可覆盖 compute_loss 或调整模型输出，而不是假设 Trainer 固定用某一种损失。",
+"license": "CC BY-SA 4.0",
+"originalText": "It depends! Especially given your relatively vague setup description, it is not clear what loss will be used. But to start from the beginning, let's first check how the default function in the class looks like. You can find the corresponding function here , if you want to have a look for yourself (current version at time of writing is 4.17). The actual loss that will be returned with default parameters is taken from the model's output values: which means that the model itself is (by default) responsible for computing some sort of loss and returning it in . Following this, we can then look into the actual model definitions for BERT (source: here , and in particular check out the model that will be used in your Sentiment Analysis task (I assume a model . The code relevant for defining a loss function looks like this: Based on this information, you should be able to either set the correct loss function yourself (by changing accordingly), or otherwise at least be able to determine whichever loss will be chosen, based on the hyperparameters of your task (number of labels, label scores, etc.)"
+},
+"62669261": {
+"author": "cronoik",
+"text": "新版可直接调用 tokenizer 的批量接口，传入句子列表，返回字典中包含每条句子的 input_ids、attention_mask 等列表；旧版用 batch_encode_plus。若只要 input_ids，可关闭返回 attention_mask 和 token_type_ids 以减少输出。批量接口内部会统一填充到批次最大长度，注意区分单条与批量调用。",
+"license": "CC BY-SA 4.0",
+"originalText": "transformers >= 4.0.0 : Use method of the tokenizer . It will generate a dictionary which contains the , and the as list for each input sentence: Output: transformers < 4.0.0 : Use ( documentation ). It will generate a dictionary which contains the , and the as list for each input sentence: Output: Applies to call and batch_encode_plus: In case you only want to generate the input_ids, you have to set and to False: Output:"
+},
+"65132144": {
+"author": "cronoik",
+"text": "新版模型返回带字段的输出对象，可按属性取对应张量，比元组更明确；加参数可退回元组，但会失去字段名可读性，容易按位置取错，不建议依赖旧行为。",
+"license": "CC BY-SA 4.0",
+"originalText": "While the answer from Aakash provides a solution to the problem, it does not explain the issue. Since one of the 3.X releases of the transformers library, the models do not return tuples anymore but specific output objects: Output: You can return to the previous behavior by adding to get a tuple: Output: I do not recommend that, because it is now unambiguous to select a specific part of the output without turning to the documentation as shown in the example below: Output:"
+},
+"65646925": {
+"author": "Niels",
+"text": "先只做 MLM 预训练，用现成脚本在自己的语料上跑，让模型先学到领域词分布；再加载权重，接上 MLM 和 NSP 双头继续预训练。NSP 对部分下游任务有提升，但收益不稳定，可按数据质量决定是否保留。",
+"license": "CC BY-SA 4.0",
+"originalText": "I would suggest doing the following: First pre-train BERT on the MLM objective. HuggingFace provides a script especially for training BERT on the MLM objective on your own data. You can find it here . As you can see in the script, they use , and you can specify any architecture you want. Second, if want to train on the next sentence prediction task, you can define a model (which has both the MLM and NSP heads on top), then load in the weights from the model you trained in step 1, and then further pre-train it on a next sentence prediction task. UPDATE: apparently the next sentence prediction task did help improve performance of BERT on some GLUE tasks. See this talk by the author of BERT."
+},
+"66244123": {
+"author": "justanyphil",
+"text": "同一个词与句中其他词存在多种关系，如修饰、否定、属性、从属等。单头只能学一种加权模式，多头让各头关注不同关系，再拼接融合，表达更丰富；代价是参数量和计算量增加，头数需权衡。",
+"license": "CC BY-SA 4.0",
+"originalText": "Multi-headed attention was introduced due to the observation that different words relate to each other in different ways. For a given word, the other words in the sentence could act as moderating or negating the meaning, but they could also express relations like inheritance (is a kind of), possession (belongs to), etc. I found this online lecture to be very helpful, which came up with this example: \"The restaurant was not too terrible .\" Note that the meaning of the word 'terrible' is distorted by the two words 'too' and 'not' (too: moderation, not: inversion) and 'terrible' also relates to 'restaurant', as it expresses a property."
+},
+"62852940": {
+"author": "Jindřich",
+"text": "模型输出每个位置的 logits，取最后一个有效位置的向量做 softmax 得到词表分布。批次内长度不齐时要用 attention mask 屏蔽 padding，再按长度取末位；否则简单用 batch size 1 或等长序列更稳妥。",
+"license": "CC BY-SA 4.0",
+"originalText": "You can have a look at how the generation script works with the probabilities. (as well as other \"MLHead\"-models) returns a tensor that contains for each input the unnormalized probability of what the next token might be. I.e., the last output of the model is the normalized probability of the next token (assuming is a tensor with token indices from the tokenizer): You get the distribution by normalizing the logits using softmax. The indices in the first dimension of the correspond to indices in the vocabulary that you get from the tokenizer object. Selecting the last logits becomes tricky when you use a batch size bigger than 1 and sequences of different lengths. In that case, you would need to specify in the model call to mask out padding tokens and then select the last logits using . It is much easier either to use batch size 1 or batch of equally long sequences. You can use any autoregressive model in Transformers: there is distilGPT-2 (a distilled version of GPT-2), CTRL (which is basically GPT-2 trained with some additional \"commands\"), the original GPT (under the name ), XLNet (designed for contextual embeddings, but can be used for generation in arbitrary order). There are p"
+},
+"63785319": {
+"author": "dennlinger",
+"text": "no_grad 是上下文管理器，整体关闭梯度记录，不保存任何中间激活，显存占用最低，适合纯推理。requires_grad=False 只是冻结部分参数不更新，但若其余参数仍需梯度，前向图仍会保留，显存不会显著下降。取舍是前者彻底省显存，后者用于部分微调场景。",
+"license": "CC BY-SA 4.0",
+"originalText": "This is an older discussion, which has changed slightly over the years (mainly due to the purpose of as a pattern. An excellent answer that kind of answers your question as well can be found on Stackoverflow already . However, since the original question is vastly different, I'll refrain from marking as duplicate, especially due to the second part about the memory. An initial explanation of is given here : is a context manager and is used to prevent calculating gradients [...]. on the other hand is used to freeze part of your model and train the rest [...]. Source again the SO post . Essentially, with you are just disabling parts of a network, whereas will not store any gradients at all, since you're likely using it for inference and not training. To analyze the behavior of your combinations of parameters, let us investigate what is happening: and do not store any gradients at all, which means that you have vastly more memory available to you, no matter the number of parameters, since you're not retaining them for a potential backward pass. has to store the forward pass for later backpropagation, however, only a limited number of parameter (3 million) are stored, which makes this s"
+},
+"60937617": {
+"author": "Fucio",
+"text": "pipeline 的聚合参数可将子词级标签按实体边界合并，输出带实体组文本、类型和位置的结构化结果，无需手工解析 IOB。取舍是聚合依赖模型标签体系正确，跨词实体边界需 tokenizer 对齐；旧版本参数已废弃，应改用新版聚合配置，否则输出仍是逐 token 标签。",
+"license": "CC BY-SA 4.0",
+"originalText": "EDIT 12/2023: As pointed out, the parameter has been deprecated. The correct way is to use the parameters as pointed in the source code . For instance: Gives the following output ORIGINAL ANSWER: The 17th of May, a new pull request https://github.com/huggingface/transformers/pull/3957 with what you are asking for has been merged, therefore now our life is way easier, you can you it in the pipeline like and your output will be as expected. At the moment you have to install from the master branch since there is no new release yet. You can do it via"
+},
+"71058732": {
+"author": "Layman",
+"text": "pipeline 的模型参数可直接接受本地目录路径，内部按 from_pretrained 逻辑加载配置、权重和分词器，无需联网。取舍是目录须包含完整文件且版本匹配，否则报缺失键；离线环境建议先 save_pretrained 落盘，再以路径初始化，避免隐式下载。",
+"license": "CC BY-SA 4.0",
+"originalText": "Apparently the default initialization works with local folders as well. So one can download a model like this: And later load it like"
+},
+"60120043": {
+"author": "pashok3ddd",
+"text": "常用 AdamW 配线性衰减加 warmup，warmup 步数按总训练步数的比例设定，用于初期降低学习率避免破坏预训练权重。总步数等于批次数乘以 epoch 数，而非样本数。取舍是 warmup 过短易震荡，过长则收敛慢；调度器需在每个优化器 step 后更新。",
+"license": "CC BY-SA 4.0",
+"originalText": "Here you can see a visualization of learning rate changes using . Referring to this comment: Warm up steps is a parameter which is used to lower the learning rate in order to reduce the impact of deviating the model from learning on sudden new data set exposure. By default, number of warm up steps is 0. Then you make bigger steps, because you are probably not near the minima. But as you are approaching the minima, you make smaller steps to converge to it. Also, note that number of training steps is * , but not just . So, basically is not correct, unless your is equal to the training set size. You call every batch, right after , to update the learning rate."
+},
+"71679626": {
+"author": "cronoik",
+"text": "特殊 token 是人为加入、与具体输入无关的标记，用于分隔对话轮次、标记句子边界或提供分类信号。新增通常是为了让模型区分结构，如多轮问答中分隔历史与当前问题。若关闭 add_special_tokens，模型缺少训练时依赖的标记，隐状态改变，下游任务尤其是依赖分类标记的预测会明显变差。",
+"license": "CC BY-SA 4.0",
+"originalText": "Special tokens are called special because they are not derived from your input. They are added for a certain purpose and are independent of the specific input. What I don't understand is, under what kind of capacity will you want to create a new special token, any examples what we need it for and when we want to create a special token other than those default special tokens? Just an example, in extractive conversational question-answering it is not unusual to add the question and answer of the previous dialog-turn to your input to provide some context for your model. Those previous dialog turns are separated with special tokens from the current question. Sometimes people use the separator token of the model or introduce new special tokens. The following is an example with a new special token And I also dont quite understand the following description in the source documentation. what difference does it do to our model if we set add_special_tokens to False? As you can see here, the input misses two tokens (the special tokens). Those special tokens have a meaning for your model since it was trained with it. The last_hidden_state will be different due to the lack of those two tokens an"
+},
+"59435020": {
+"author": "igrinis",
+"text": "分词后词被拆成子词，词表里没有完整词，模型不存储整词概率，无法直接掩码取整词概率，也不能用链式法则精确还原。只能把各子词概率相乘做粗略估计，因缺少子词间显式依赖，结果只是近似，不能当作严格概率使用。",
+"license": "CC BY-SA 4.0",
+"originalText": "Since the split word is not present in the dictionary, BERT is simply unaware of its probability, so there is no use of masking it before tokenization. And you can't get its probability by exploiting the rule of chain, see response by J.Devlin. To illustrate it, let's take a more generic example. Try to estimate the probability of some bigram in position . While you can estimate the probability of each word given the sentence and their positions , , there is no way to get the probability of the bigram because BERT does not store such information. Having said all that, you can get a very rough estimate of the probability of your OOV word by multiplying probabilities of seeing it's parts. So you will get Since your subwords are not regular words, but a special kind of words, this is not all wrong, because the dependency between them is implicit."
+},
+"63221913": {
+"author": "cronoik",
+"text": "子词切分会让一个实体分散到多个 token，需要按聚合策略把同类别相邻子词合并，并处理词首标记与连接符。旧版 pipeline 用 grouped_entities，新版改用 aggregation_strategy。合并时要避免跨词错误拼接，权衡实体边界准确性与召回。",
+"license": "CC BY-SA 4.0",
+"originalText": "The pipeline object can do that for you when you set the parameter: transformers < 4.7.0 : grouped_entities to . transformers >= 4.7.0 : aggregation_strategy to Output:"
+},
+"58417374": {
+"author": "Ashwin Geet D&#39;Sa",
+"text": "应传保存 tokenizer 的目录，而不是单个词表文件或模型权重路径。该目录需包含分词器配置与词表等文件，加载时按目录读取完整配置。若路径指向错误位置，会找不到配置或加载出不匹配的分词器，导致编码结果与训练时不一致。",
+"license": "CC BY-SA 4.0",
+"originalText": "If you look at the syntax, it is the directory of the pre-trained model that you are supposed to pass. Hence, the correct way to load tokenizer must be: In your case: here is the directory where you'll be saving your pretrained model and tokenizer."
+},
+"75886674": {
+"author": "alvas",
+"text": "困惑度本质是模型对序列的负对数似然指数化，按句独立计算再比较。在线指标库默认拉取远程权重，本地模型需改初始化逻辑从磁盘加载，并保证分词与模型一致。取舍是自实现更灵活但需处理批次填充和长度归一化，直接改库省事但升级易冲突。",
+"license": "CC BY-SA 4.0",
+"originalText": "If the goal is to compute perplexity and then select the sentences, there's a better way to do the perplexity computation without messing around with tokens/models. Install https://huggingface.co/spaces/evaluate-metric/perplexity : Then: [out]: Q: That's great but how do I use it for a custom model that can't be fetched with ? A: For that lets look under the hood, https://huggingface.co/spaces/evaluate-metric/perplexity/blob/main/perplexity.py This is how the code initialize the model: Argh, there's no support for local models! What if we do some simple changes to the code =) See Load a pre-trained model from disk with Huggingface Transformers Technically, if you could load a local model that you can load with: you can should be able the as such after the code change: Opened a pull-request: https://huggingface.co/spaces/evaluate-metric/perplexity/discussions/4"
+},
+"59384146": {
+"author": "ESDAIRIM",
+"text": "单层注意力只能学一层特征交互，难以建模长距离依赖和复杂语言结构。堆叠让不同层提取从词法到句法再到语义的层次化表示，加深感受野和表达能力。代价是参数和计算量上升、训练更难收敛，需要残差和归一化稳定；层数并非越多越好，要匹配数据规模和任务复杂度。",
+"license": "CC BY-SA 4.0",
+"originalText": "Stacking layer is what makes any deep learning architecture powerful, using a single encoder/decoder with attention wouldn't be able to capture the complexity needed to model an entire language or archive high accuracy on tasks as complex as language translation, the use of stacks of encoder/decoders allows the network to extract hierarchical features and model complex problems."
+},
+"64789217": {
+"author": "Jindřich",
+"text": "关键在去掉解码器的三角因果掩码，让每个位置能双向看到整段输入输出，从而并行预测。仍需保留批次填充掩码，避免注意力落到补齐位。取舍是非自回归推理快但难建模输出内部依赖，质量常低于自回归；若序列等长可传全一矩阵简化。",
+"license": "CC BY-SA 4.0",
+"originalText": "Most of the models in Huggingface Transformers are some version of BERT and thus not autoregressive, the only exceptions are decoder-only models (GPT and similar) and sequence-to-sequence model. There are two conceptually different types of masks: one is the input mask that is specific to the input batch and the purpose is allowing using sequences of different lengths in a single batch. When the sequences get padded to the same length, the self-attention should attend to the padding positions. This is what you are supposed to use when you call in the forward method. In addition, the autoregressive Transformer decoder uses another type of mask. It is the triangular mask that prevents the self-attention to attend to tokens that are right of the current position (at inference time, words right of the current position are unknown before they are actually generated). This is what you have in the method and this is what makes the model autoregressive. It is constant and does not depend on the input batch. To summarize: to have a bidirectional Transformer, just get rid of the triangular mask. If your input sequences are of different lengths, you should use batch-specific masking, if not, "
+},
+"71050697": {
+"author": "Ivan",
+"text": "模型在CUDA上但输入在CPU会直接报设备不匹配。推理前必须把输入也搬到同一设备，注意部分接口是原地操作、部分是拷贝，混用会让张量留在错误设备或产生多余副本，影响正确性和显存。",
+"license": "CC BY-SA 4.0",
+"originalText": "You should transfer your input to CUDA as well before performing the inference: Be aware is in-place, while is not (it does a copy!)."
+},
+"76422222": {
+"author": "Lucas Azevedo",
+"text": "pipeline把分词、模型、后处理串在一起，各阶段参数要分别传入，分词器参数需显式指定。默认返回预测类别，若只要logits或原始输出，需继承pipeline重写预处理、前向和后处理等方法，或直接覆盖调用逻辑，代价是要自己维护批处理与设备迁移。",
+"license": "CC BY-SA 4.0",
+"originalText": "Use pipelines, but there is a catch. Because you are passing all the processing steps, you need to pass the args for each one of them - when needed. For the tokenizer, we define: The model is straight forward: Then finally: Specific to my application: Since I need the and not the predicted classes, I will have to modify the pipeline class. Documentation says that in order to create a custom pipeline class, I need to define four mandatory methods: , , , and ... OR I can overwrite method from the : and modify the call:"
+},
+"60120849": {
+"author": "Jindřich",
+"text": "该封装类内部调用基础BERT后只返回分类logits，中间层的attention被丢弃。想拿注意力要直接加载基础BERT模型取hidden states和attentions，或从封装对象里取出底层模型再前向，代价是输出不再是分类结果，需自行接分类头。",
+"license": "CC BY-SA 4.0",
+"originalText": "The reason is that you are using which is a wrapper for the actual model. It calls the BERT model (i.e., an instance of ) and then it uses the embedding matrix as a weight matrix for the word prediction. In between the underlying model indeed returns attentions, but the wrapper does not care and only returns the logits. You can either get the BERT model directly by calling . Note that this model does not return the logits, but the hidden states. Or you can get it from the object by calling:"
+},
+"75626974": {
+"author": "alvas",
+"text": "缺配置就没有网络结构和超参，只能从权重键名、README和仓库代码反推架构，再手动构造配置并加载state_dict。这样得到的是裸权重而非可用模型，还需可信的原始代码做前向，风险是结构猜错或代码不可信，建议优先找官方转换版本。",
+"license": "CC BY-SA 4.0",
+"originalText": "TL;DR You will need to make a lot of assumption if you don't have the and the model card doesn't have any documentation After some guessing, possibly it's this: In Long Looking at the files available in the model card, we see these files: .gitattributes README.md full_weights.pth A good guess would be that the file is a PyTorch model binary. Given that, we can try: But what you end up with is NOT a usable model, it's just the model parameters/weights (aka checkpoint file), i.e. [out]: Looking at the layer names, it looks like a model that points to the https://github.com/xuebinqin/U-2-Net code: [out]: ASSUMING THAT YOU CAN TRUST THE CODE from the github, you can try installing it with: And guessing from the layer names and model name, it looks like a U2Net from https://arxiv.org/abs/2005.09007v3 So you can try:"
+},
+"55114128": {
+"author": "Proyag",
+"text": "原始Transformer是编码器-解码器结构，编码器双向、解码器单向，笼统说Transformer单向会误导。BERT只取编码器，自注意力可看左右上下文，所以是双向。单向来自解码器为生成时屏蔽右侧 token 的因果掩码。取舍是双向利于理解任务，单向才能自回归生成。",
+"license": "CC BY-SA 4.0",
+"originalText": "To clarify, the original Transformer model from Vaswani et al. is an encoder-decoder architecture. Therefore the statement \"Transformer is uni-directional\" is misleading. In fact, the transformer encoder is bi-directional, which means that the self-attention can attend to tokens both on the left and right. In contrast, the decoder is uni-directional, since while generating text one token at a time, you cannot allow the decoder to attend to the right of the current token. The transformer decoder constrains the self-attention by masking the tokens to the right. BERT uses the transformer encoder architecture and can therefore attend both to the left and right, resulting in \"bi-directionality\". From the BERT paper itself: We note that in the literature the bidirectional Transformer is often referred to as a “Transformer encoder” while the left-context-only version is referred to as a “Transformer decoder” since it can be used for text generation. Recommended reading: this article ."
+},
+"69628487": {
+"author": "cronoik",
+"text": "SHAP 解释器只向模型传一个参数，而零样本分类管道需要文本和标签两个输入；同时 SHAP 读取模型配置的标签与管道返回标签不一致，导致报错。绕开方式是把管道包装成只接收单一输入的可调用对象，内部固定标签并返回分数矩阵，再交给 SHAP。代价是失去官方支持，需自行保证包装层与管道输出对齐。",
+"license": "CC BY-SA 4.0",
+"originalText": "The ZeroShotClassificationPipeline is currently not supported by shap , but you can use a workaround. The workaround is required because: The shap Explainer forwards only one parameter to the model (a pipeline in this case), but the ZeroShotClassificationPipeline requires two parameters, namely text, and labels. The shap Explainer will access the config of your model and use its and properties. They do not match the labels returned from the ZeroShotClassificationPipeline and will result in an error. Below is a suggestion for one possible workaround. I recommend opening an issue at shap and requesting official support for huggingface's ZeroShotClassificationPipeline. Output:"
+},
+"55142677": {
+"author": "MaximeKan",
+"text": "在类定义开头实现初始化方法，把外部参数存为实例属性，并允许设默认值；转换逻辑里读取该属性。这样转换器可像普通估计器一样被管道调用，参数也能进入网格搜索的候选字典。关键取舍是参数必须存为同名属性，否则克隆和网格搜索无法正确重建实例；默认值让不传参时仍可用。",
+"license": "CC BY-SA 4.0",
+"originalText": "For this, you just need to add an method at the beginning of your class definition. In this step, you will define your class as taking an argument that you call . Here is how it can be done: (I added lots of lines of code before for the sake of reproducibility - given you did not specify anything I made up some fake data. I also assumed that what you are trying to do with the weights is to multiply strings?) Below, I only added the init step: Note that I passed a parameter value by default in the case you don't specify it. This is up to you. Then you can call your transformer by doing: This should return: Then you can define your parameter grid: And finally do: Instead of this, you might want to do a gridsearch, which then would require you to write:"
+},
+"63030692": {
+"author": "emily",
+"text": "把待预测位置替换为掩码标记，并通过标签参数只在该位置给出真实词，其余位置设为忽略索引，使交叉熵只统计目标位置。模型输出该位置词表分布，取真实词概率的负对数即困惑度。取舍是单点计算反映局部预测难度，整句困惑度需逐位置掩码多次前向，计算成本更高。",
+"license": "CC BY-SA 4.0",
+"originalText": "Yes, you can use the parameter (or , I think the param name varies in versions of huggingface transformers, whatever) to specify the masked token position, and use to ignore the tokens that you dont want to include in the loss computing. For example, The function:"
+},
+"64876788": {
+"author": "igrinis",
+"text": "先确认输入本身有差异，再逐层检查位置编码和编码器输出是否被零化或变成常数，常见于掩码或归一化错误。语音输入特征维度应与采样率和帧长匹配，切片时长控制在二三十毫秒，掩码比例不宜过大。若仍不收敛，可参考自监督语音模型的做法，用 Transformer 编码器做预训练再微调。",
+"license": "CC BY-SA 4.0",
+"originalText": "There are several points to be checked. As you have same output to the different inputs, I suspect that some layer zeros out all it's inputs. So check the outputs of the PositionalEncoding and also Encoder block of the Transformer, to make sure they are not constant. But before that, make sure your inputs differ (try to inject noise, for example). Additionally, from what I see in the pictures, your input and output are speech signals and was sampled at 22.05kHz (I guess), so it should have ~10k features, but you claim that you have only 128. This is another place to check. Now, the number 499 represent some time slice. Make sure your slices are in reasonable range (20-50 msec, usually 30). If it is the case, then 30ms by 500 is 15 seconds, which is much more you have in your example. And finally you are masking off a third of a second of speech in your input, which is too much I believe. I think it would be useful to examine Wav2vec and Wav2vec 2.0 papers, which tackle the problem of self supervised training in speech recognition domain using Transformer Encoder with great success."
+},
+"65034771": {
+"author": "cronoik",
+"text": "截断参数属于编码方法的参数，不是tokenizer构造参数。调用编码时传入截断开关和最大长度即可。构造器只决定分词规则，方法参数控制单次编码行为，混用会导致设置不生效。",
+"license": "CC BY-SA 4.0",
+"originalText": "is not a parameter of the class constructor ( class reference ), but a parameter of the method. Therefore you should use: Output:"
+},
+"59701981": {
+"author": "Bryan",
+"text": "需同时下载模型权重和分词器词表等配套文件，放进同一目录，加载时指向该目录。只下权重会缺词表，只下词表无法推理。目录结构要与加载接口预期一致，否则报找不到文件。",
+"license": "CC BY-SA 4.0",
+"originalText": "As described here , what you need to do are download and , then putting them in the same folder. Every model has a pair of links, you might want to take a look at lib code. For instance with refer to your folder Below are what I found at there are a list of models' configs and at there are links to pre_trains"
+},
+"61567599": {
+"author": "Vivek Subramanian",
+"text": "inputs_embeds只含词嵌入，模型不会自动补位置嵌入和token类型嵌入，需手动加上再传入。否则位置信息缺失导致输出偏差。取舍是手动拼接更灵活，但容易漏加，建议优先用input_ids。",
+"license": "CC BY-SA 4.0",
+"originalText": "My intuition about positional and token type embeddings being added in turned out to be correct. After looking closely at the code , I replaced the line: with the lines: Now, the difference is 0.0, as expected."
+},
+"76434311": {
+"author": "alvas",
+"text": "默认 pipeline 的后处理会做 softmax，直接调用只能拿到概率。要拿 logits 需继承对应任务的 pipeline 类并重写 postprocess，保留父类的批处理与预处理逻辑，只改输出转换这一步。这样既不改动底层推理，又能拿到未归一化的分数，代价是要自己维护子类与版本兼容。",
+"license": "CC BY-SA 4.0",
+"originalText": "When you use the default , the postprocess function will usually take the softmax, e.g. [out]: So what you want is to overload the postprocess logic by inheriting from the pipeline. To check which pipeline the classifier inherits do this: [out]: Now that you know the parent class of the task pipeline you want to use, now you can do this and still enjoy the perks of the precoded batching from : [out]:"
+},
+"70464428": {
+"author": "David Dale",
+"text": "掩码模型没有自回归的逐词概率，常用伪困惑度：逐位置遮住一个词，用模型对该词的预测概率取对数再平均，最后取指数。实现时注意新版接口把输出字段改了名，别硬编码模型名。该指标理论依据不严谨，但用于比较文本自然度仍有效，计算成本随句长线性增长。",
+"license": "CC BY-SA 4.0",
+"originalText": "There is a paper Masked Language Model Scoring that explores pseudo-perplexity from masked language models and shows that pseudo-perplexity, while not being theoretically well justified, still performs well for comparing \"naturalness\" of texts. As for the code, your snippet is perfectly correct but for one detail: in recent implementations of Huggingface BERT, are renamed to simply , to make interfaces of various models more compatible. I have also replaced the hard-coded with the generic . So the snippet below should work: You can try this code in Google Colab by running this gist ."
+},
+"68444252": {
+"author": "SMMousaviSP",
+"text": "随机种子要在实例化模型前设置，否则分类头初始化不同，首次结果才独特；后续Trainer在训练中重设种子，导致结果一致。应在建模前固定种子，并注意数据打乱等环节也受种子控制。",
+"license": "CC BY-SA 4.0",
+"originalText": "Sylvain Gugger answered this question here: https://discuss.huggingface.co/t/multiple-training-will-give-exactly-the-same-result-except-for-the-first-time/8493 You need to set the seed before instantiating your model, otherwise the random head is not initialized the same way, that’s why the first run will always be different. The subsequent runs are all the same because the seed has been set by the Trainer in the train method. To set the seed:"
+},
+"66109084": {
+"author": "kiranr",
+"text": "BERT 转换方法只针对纯编码器或纯解码器结构，默认只给编码器提供 dummy 输入。编码器-解码器模型必须拆成两部分分别转换，各自提供 dummy 变量，否则解码器缺少输入就会报错。",
+"license": "CC BY-SA 4.0",
+"originalText": "Pegasus is a model, you can't directly convert a model (encoder-decoder model) using this method. The is for BERT which is an encoder model. Any only encoder or only decoder transformer model can be converted using this method. To convert a model (encoder-decoder) you have to split them and convert them separately, an encoder to onnx and a decoder to onnx. you can follow this guide (it was done for T5 which is also a model) Why are you getting this error? while converting PyTorch to onnx you need to provide a dummy variable to both encoder and to the decoder separately . by default when converting using this method it provides the encoder the dummy variable. Since this method of conversion didn't accept decoder of this seq2seq model, it won't give a dummy variable to the decoder and you get the above error."
+},
+"66845379": {
+"author": "Nasheed Yasin",
+"text": "最直接的是在模型 config.json 里加 id2label 映射字段，加载时自动生效；也可以在调用 pipeline 时传入该参数覆盖。前者随模型分发、便于复用，后者灵活但需每次指定。",
+"license": "CC BY-SA 4.0",
+"originalText": "The simplest way is to add such a mapping is to edit the config.json of the model to contain: field as below: A in-code way to set this mapping is by adding the param in the call as below: Here is the Github Issue I raised for this to get added into the Documentation of transformers.XForSequenceClassification."
+},
+"65083581": {
+"author": "Quang Hoang",
+"text": "mean 池化先把每个 token 向量乘以 mask 屏蔽 padding，再求和除以有效 token 数；max 池化同样先屏蔽 padding，再沿序列维度取最大值。关键是 padding 位置不能参与统计，否则会拉低或干扰结果。",
+"license": "CC BY-SA 4.0",
+"originalText": "For , you can multiply with : For , you can sum along the axis and divide by along that axis:"
+},
+"62422590": {
+"author": "Jindřich",
+"text": "不需要，Transformers 设计上就不要求预分词。RoBERTa 用 SentencePiece，是无损分词，能还原原始文本，但空格等细节会影响 token 划分；BERT 用 WordPiece，无此问题，但原文与 token 的对应关系不直观。",
+"license": "CC BY-SA 4.0",
+"originalText": "Hugingface's Transformers are designed such that you are not supposed to do any pre-tokenization. RoBERTa uses SentecePiece which has lossless pre-tokenization. I.e., when you have a tokenized text, you should always be able to say how the text looked like before tokenization. The (which is , a weird Unicode underscore in the original SentecePiece) says that there should be a space when you detokenize. As a consequence and end up as different tokens. Of course, in this particular context, it does not make much sense because it is obviously still the same word, but this the price you pay for lossless tokenization and also how RoBERTa was trained. BERT uses WordPiece, which does not suffer from this problem. On the other hand, the mapping between the original string and the tokenized text is not as straightforward (which might be inconvenient, e.g., when you want to highlight something in a user-generated text)."
+},
+"72350835": {
+"author": "deadmau5p",
+"text": "Trainer 在训练过程中会把日志记录到内部状态里，训练结束后可通过 trainer.state.log_history 拿到每步或每轮的 loss 等指标列表，再自行绘图。若想实时监控，可传入回调或接 TensorBoard 等日志工具，代价是要额外配置，但能边训边看。",
+"license": "CC BY-SA 4.0",
+"originalText": "It is possible to get a list of losses. You can access the history of logs after training is complete with:"
+},
+"69195950": {
+"author": "Gerardo Zinno",
+"text": "分词器输出的是 input_ids、attention_mask 等多个张量，Keras 模型输入需固定结构，直接把原始字符串喂进去会因类型和形状不匹配报错。常见做法是把分词放在模型外，模型只接收分词结果；若要端到端，需用自定义层或预处理层包装分词逻辑，牺牲部分可移植性。",
+"license": "CC BY-SA 4.0",
+"originalText": "For now I solved by taking the tokenization step out of the model: The model takes two inputs which are the first two values returned by the tokenize funciton. I'd still like to know if someone has a solution which integrates the tokenization step inside the model-building context so that an user of the model can simply feed phrases to it to get a prediction or to train the model."
+},
+"62317931": {
+"author": "Zabir Al Nazi Nabil",
+"text": "可手动下载权重和配置文件放进本地目录，加载时传目录路径而非模型名，避免触发在线拉取。另一种是在有网机器上正常加载后把权重和配置保存到目录，再整体上传。取舍在于手动下载要自己对齐文件名和版本，保存方式更省心但需保证配置与权重匹配，大文件可压缩传输。",
+"license": "CC BY-SA 4.0",
+"originalText": "Approach 1: Search for the model here: https://huggingface.co/models Download the model from this link: pytorch-model: https://s3.amazonaws.com/models.huggingface.co/bert/openai-gpt-pytorch_model.bin tensorflow-model: https://s3.amazonaws.com/models.huggingface.co/bert/openai-gpt-tf_model.h5 The config file: https://s3.amazonaws.com/models.huggingface.co/bert/openai-gpt-config.json Source: https://huggingface.co/transformers/_modules/transformers/configuration_openai.html#OpenAIGPTConfig You can manually download the model (in your case TensorFlow model .h5 and the config.json file), put it in a folder (let's say ) in the repository. (you can try compressing the model, and then decompressing once it's in the ec2 instance if needed) Then, you can directly load the model in your web server from the path instead of downloading ( folder which contains the and ): Approach 2: Instead of using links to download, you can download the model in your local machine using the conventional method. This downloads the model. Now you can save the weights in a folder using function. Now, the content folder should contain a .h5 file and a config.json. Just upload them to the repository and load from "
+},
+"61440281": {
+"author": "Yaroslav Bulatov",
+"text": "有研究指出自注意力本身对词序不敏感，但通过特定结构或训练方式可以隐式获得顺序信息，因此位置编码并非绝对必需。不过常规实现去掉后模型无法区分词序，效果通常明显下降。工程上保留位置编码更稳妥，去掉只在特定架构或实验场景下才值得尝试。",
+"license": "CC BY-SA 4.0",
+"originalText": "This research group claims positional encoding is not necessary: https://arxiv.org/abs/1905.04226"
+},
+"62405155": {
+"author": "cronoik",
+"text": "词表相同时两者切分结果应一致，差异多来自大小写词表不同。tokenizers 版用 Rust 实现，速度快，输出是带偏移等信息的 Encoding 对象；transformers 版是 Python 封装，输出结构较简单。二者 API 不完全兼容，追求性能选前者，需要与 Trainer 生态无缝配合选后者或其 Fast 版本。",
+"license": "CC BY-SA 4.0",
+"originalText": "They should produce the same output when you use the same vocabulary (in your example you have used bert-base-uncased-vocab.txt and bert-base-cased-vocab.txt). The main difference is that the tokenizers from the tokenizers package are faster as the tokenizers from transformers because they are implemented in Rust. When you modify your example you will see that they produce the same and other attributes (encoding object) while the transformers tokenizer only have produced the a list of : Output: Output: You mentioned in the comments that your questions is more about why the produced output is different. As far as I can tell this was a design decision made by the developers and there is no specific reason for that. It is also not a the case that BertWordPieceTokenizer from tokenizers is an in-place replacement for the BertTokenizer from transformers . They still use a wrapper to make it compatible with with the transformers tokenizer API. There is a BertTokenizerFast class which has a \"clean up\" method _convert_encoding to make the BertWordPieceTokenizer fully compatible. Therefore you have to compare the BertTokenizer example above with the following: Output: From my perspective the"
+},
+"61988776": {
+"author": "Michael Jungo",
+"text": "困惑度是交叉熵的指数，PyTorch用自然对数，所以对平均损失取exp即可。必须用平均损失而非求和，否则指数爆炸会超出浮点上限变成inf。本质是模型对每个token平均不确定度的几何平均。",
+"license": "CC BY-SA 4.0",
+"originalText": "As shown in Wikipedia - Perplexity of a probability model , the formula to calculate the perplexity of a probability model is: The exponent is the cross-entropy. While logarithm base 2 ( b = 2 ) is traditionally used in cross-entropy, deep learning frameworks such as PyTorch use the natural logarithm ( b = e ). Therefore, to get the perplexity from the cross-entropy loss, you only need to apply to the loss. The mean loss is used in this case (the 1 / N part of the exponent) and if you were to use the sum of the losses instead of the mean, the perplexity would get out of hand (exceedingly large), which can easily surpass the maximum floating point number, resulting in infinity."
+},
+"66302371": {
+"author": "MAC",
+"text": "继承Trainer并重写compute_loss方法，在内部按样本权重对逐样本损失加权求和或平均。适合类别不平衡场景，但要注意权重需与batch内标签对齐，且分布式训练时各进程只算本地损失，加权方式要保证梯度尺度一致。",
+"license": "CC BY-SA 4.0",
+"originalText": "has this capability to use For more you can look into the documentation: https://huggingface.co/docs/transformers/main_classes/trainer#:~:text=passed%20at%20init.-,compute_loss,-%2D%20Computes%20the%20loss Here is an example of how to customize Trainer to use a weighted loss (useful when you have an unbalanced training set):"
+},
+"60832547": {
+"author": "user947659",
+"text": "模型本身只输出交叉熵损失，并不直接算困惑度。所谓困惑度是调用方对loss取exp得到的，因为困惑度定义为交叉熵的指数。所以看源码时别找perplexity字段，拿到loss后自己转换即可。",
+"license": "CC BY-SA 4.0",
+"originalText": "Ah ok, I found the answer. The code is actually returning cross entropy. In the github comment where they say it is perplexity...they are saying that because the OP does which transforms entropy to perplexity :)"
+},
+"60243099": {
+"author": "erip",
+"text": "Bert输出是一个元组，第二个元素是pooler_output，即取[CLS]位置的隐状态再过一层线性加tanh后的句子级表示。它适合句子分类等任务，但并非所有下游任务都需要，做token级任务时通常直接用last_hidden_state。",
+"license": "CC BY-SA 4.0",
+"originalText": "The output in this case is a tuple of ( , ). You can find documentation about what the returns could be here ."
+},
+"67633551": {
+"author": "kd88",
+"text": "官方接口只认本地路径或模型名，直接传S3地址不行。可行做法是先把文件下载到临时文件再加载，用完清理。想要纯内存方案得改源码支持文件对象，代价是维护补丁，一般临时文件已够用。",
+"license": "CC BY-SA 4.0",
+"originalText": "Answering my own question... (apparently encouraged ) I achieved this using a transient file ( ), which does the trick. I was hoping to find an in-memory solution (i.e. passing in the directly to ) but that would require a patch to the codebase"
+}
+}

@@ -1,0 +1,90 @@
+﻿企业,入口,采集岗位数,采集情况
+字节跳动、懂车帝,https://jobs.bytedance.com,4377,官网动态列表采集，按实习类型、城市和职位编号筛选去重
+快手,https://zhaopin.kuaishou.cn,1111,官网动态列表采集，按实习类型、城市和职位编号筛选去重
+滴滴,https://www.didiglobal.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+得物App,https://www.dewu.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+好未来,https://job.100tal.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+中欧基金,https://www.zofund.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+百度,https://talent.baidu.com,0,检查 2 页，待解析 0 条入口；完整度未确认
+小红书,https://job.xiaohongshu.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+TESLA-特斯拉,https://www.tesla.cn/careers,0,检查 1 页，待解析 0 条入口；完整度未确认
+博世中国,https://www.bosch.com.cn,0,检查 12 页，待解析 5 条入口；完整度未确认
+芒果TV,https://www.mgtv.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+NIO蔚来,https://www.nio.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+屈臣氏,https://www.watsons.com.cn,0,检查 1 页，待解析 0 条入口；完整度未确认
+OPPO,https://career.oppo.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+爱奇艺,https://careers.iqiyi.com,0,HTTP 404
+美团,https://zhaopin.meituan.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+小米、小米松果,https://hr.xiaomi.com,0,检查 2 页，待解析 0 条入口；完整度未确认
+西门子中国,https://www.siemens.com/cn,0,检查 11 页，待解析 0 条入口；完整度未确认
+Siemens Healthineers,https://www.siemens-healthineers.cn,0,检查 12 页，待解析 1 条入口；完整度未确认
+赛诺菲,https://www.sanofi.cn,0,检查 1 页，待解析 0 条入口；完整度未确认
+寒武纪,https://www.cambricon.com,0,检查 2 页，待解析 0 条入口；完整度未确认
+新东方,https://zhaopin.xdf.cn,0,检查 1 页，待解析 0 条入口；完整度未确认
+哔哩哔哩、哔哩哔哩电竞信息科技,https://jobs.bilibili.com,296,官网动态列表采集，按实习类型、城市和职位编号筛选去重
+Moncler,https://www.moncler.com,0,robots.txt HTTP 403
+斯伦贝谢,https://www.slb.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+亚玛芬体育,https://www.amersports.com,0,检查 12 页，待解析 1 条入口；完整度未确认
+道达尔能源（TotalEnergies),https://totalenergies.cn,0,检查 1 页，待解析 0 条入口；完整度未确认
+外研社,https://www.fltrp.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+鹏扬基金,https://www.pyamc.com,0,检查 2 页，待解析 0 条入口；完整度未确认
+中宏保险,https://www.manulife-sinochem.com,0,检查 6 页，待解析 0 条入口；完整度未确认
+法雷奥,https://www.valeo.com,0,检查 3 页，待解析 0 条入口；完整度未确认
+EY安永,https://www.ey.com,0,检查 12 页，待解析 22 条入口；完整度未确认
+山西证券,https://www.i618.com.cn,0,检查 1 页，待解析 0 条入口；完整度未确认
+新浪微博,https://www.weibo.com,0,robots.txt 限制此路径
+华大基因,https://www.genomics.cn,0,检查 1 页，待解析 0 条入口；完整度未确认
+益普索,https://www.ipsos.com,0,检查 7 页，待解析 0 条入口；完整度未确认
+凤凰网,https://www.ifeng.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+广联达,https://www.glodon.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+猫眼娱乐,https://www.maoyan.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+携程集团,https://job.ctrip.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+万家基金,https://www.wjasset.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+盒马鲜生、阿里巴巴,https://talent.alibaba.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+科锐国际,https://www.careerintlinc.com,0,检查 12 页，待解析 79 条入口；完整度未确认
+知乎,https://www.zhihu.com,0,robots.txt 限制此路径
+爱德曼公关,https://www.edelman.cn,0,robots.txt HTTP 403
+美图公司,https://www.meitu.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+阳狮集团,https://www.publicisgroupe.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+华住集团,https://www.huazhu.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+资生堂,https://www.shiseido.com.cn,0,检查 1 页，待解析 0 条入口；完整度未确认
+百胜餐饮,https://www.yumchina.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+扇贝,https://www.shanbay.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+联合利华高端美妆,https://www.unilever.com.cn,0,robots.txt HTTP 403
+希望学,https://www.xiwang.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+诺亚控股,https://www.noahgroup.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+德必集团,https://www.dobechina.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+焦点科技,https://www.focuschina.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+亚信,https://www.asiainfo.com,0,robots.txt 限制此路径
+科思创,https://www.covestro.com,0,检查 12 页，待解析 0 条入口；完整度未确认
+迅达电梯,https://www.schindler.com,0,"Failed to perform, curl: (28) Connection timed out after 12009 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details."
+费斯托,https://www.festo.com,0,robots.txt HTTP 403
+汉高（中国）,https://www.henkel.cn,0,检查 12 页，待解析 18 条入口；完整度未确认
+Henlius 复宏汉霖,https://www.henlius.com,0,检查 2 页，待解析 0 条入口；完整度未确认
+众安国际,https://www.zhongan.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+欧莱雅,https://www.loreal.com,0,检查 3 页，待解析 0 条入口；完整度未确认
+Cider,https://shopcider.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+罗德传播集团,https://www.ruderfinn.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+欧睿Euromonitor,https://www.euromonitor.com,0,robots.txt HTTP 403
+哈啰,https://www.hello-inc.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+大众汽车集团（中国）,https://www.vw.com.cn,0,检查 1 页，待解析 0 条入口；完整度未确认
+卡游,https://www.kayou.com,0,"Failed to perform, curl: (60) SSL certificate OpenSSL verify result: unable to get local issuer certificate (20). See https://curl.se/libcurl/c/libcurl-errors.html first for more details."
+中国移动,https://www.10086.cn,0,"Failed to perform, curl: (28) Connection timed out after 10013 milliseconds. See https://curl.se/libcurl/c/libcurl-errors.html first for more details."
+腾讯,https://join.qq.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+京东,https://campus.jd.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+拼多多,https://careers.pinduoduo.com,0,robots.txt HTTP 403
+华为,https://career.huawei.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+联想,https://www.lenovo.com.cn,0,检查 1 页，待解析 0 条入口；完整度未确认
+科大讯飞,https://campus.iflytek.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+大疆,https://we.dji.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+宁德时代,https://www.catl.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+SHEIN,https://www.shein.com,0,HTTP 403
+美的,https://www.midea.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+海尔,https://www.haier.com,0,检查 12 页，待解析 4 条入口；完整度未确认
+招商银行,https://www.cmbchina.com,0,检查 7 页，待解析 0 条入口；完整度未确认
+中国平安,https://www.pingan.com,0,检查 1 页，待解析 0 条入口；完整度未确认
+宝洁,https://www.pg.com.cn,0,检查 1 页，待解析 0 条入口；完整度未确认
+网易游戏（互娱）、网易游戏（雷火）、网易传媒、网易云音乐、网易职能、网易文娱、网易智企、网易元气、网易有道、网易伏羲、网易严选、网易智邮、网易,https://hr.163.com,508,已遍历接口分页
+亚马逊,https://www.amazon.jobs,4,已遍历实习搜索分页
+大陆集团,https://jobs.continental.com/en/a-z-liste/,2,检查 12 页，待解析 171 条入口；完整度未确认
+西卡,https://www.sika.com/en/career/jobs.html,0,检查 12 页，待解析 25 条入口；完整度未确认
